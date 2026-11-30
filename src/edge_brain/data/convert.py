@@ -35,9 +35,11 @@ def convert_annotation(
 
     with annotation_path.open("r", encoding="utf-8") as file:
         for line_number, line in enumerate(file, start=1):
-            values = line.strip().split(",")
-            if not values or values == [""]:
+            # Official DET files end each row with a trailing comma.
+            raw = line.strip().strip(",")
+            if not raw:
                 continue
+            values = raw.split(",")
             if len(values) != 8:
                 raise ValueError(
                     f"Invalid annotation: {annotation_path}:{line_number}"

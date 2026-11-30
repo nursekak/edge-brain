@@ -41,6 +41,14 @@ def test_skips_ignored_and_others(tmp_path: Path) -> None:
     assert labels[0].startswith("0 ")
 
 
+def test_trailing_comma(tmp_path: Path) -> None:
+    annotation = tmp_path / "sample.txt"
+    annotation.write_text("120,80,45,60,1,4,0,0,\n", encoding="utf-8")
+    labels = convert_annotation(annotation, image_width=640, image_height=480)
+    assert len(labels) == 1
+    assert labels[0].startswith("3 ")
+
+
 def test_clips_overflowing_box(tmp_path: Path) -> None:
     annotation = tmp_path / "sample.txt"
     annotation.write_text("90,90,30,30,1,4,0,0\n", encoding="utf-8")
