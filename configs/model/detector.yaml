@@ -1,0 +1,28 @@
+name: yolo11n
+task: detection
+
+input:
+  channels: 3
+  height: 640
+  width: 640
+
+classes:
+  count: 10
+  names:
+    - pedestrian
+    - people
+    - bicycle
+    - car
+    - van
+    - truck
+    - tricycle
+    - awning-tricycle
+    - bus
+    - motor
+
+evaluation:
+  metrics:
+    - precision
+    - recall
+    - mAP50
+    - mAP50_95

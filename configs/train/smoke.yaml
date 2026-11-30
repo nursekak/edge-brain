@@ -1,0 +1,24 @@
+# Two-epoch CUDA/data plumbing check. Do not treat metrics as a result.
+experiment:
+  name: visdrone_yolo11n_smoke
+  seed: 42
+
+model:
+  architecture: yolo11n.pt
+  pretrained: true
+
+training:
+  epochs: 2
+  image_size: 640
+  batch_size: 2
+  workers: 2
+  device: 0
+  optimizer: AdamW
+  learning_rate: 0.001
+  weight_decay: 0.0005
+  amp: true
+  patience: 20
+
+output:
+  project: experiments/detection
+  save_period: 1

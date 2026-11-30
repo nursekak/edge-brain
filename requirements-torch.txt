@@ -1,0 +1,7 @@
+# Pascal (sm_61) pin. Do not replace with a default PyPI / cu130+ wheel.
+# PyTorch 2.14.1+cu126 is the last official prebuilt wheel that still
+# ships Maxwell/Pascal/Volta kernels. 2.15+ CUDA 13 wheels start at sm_75.
+--index-url https://download.pytorch.org/whl/cu126
+--extra-index-url https://pypi.org/simple
+torch==2.14.1
+torchvision==0.29.1

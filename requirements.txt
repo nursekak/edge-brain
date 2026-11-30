@@ -1,0 +1,16 @@
+# Install torch first from requirements-torch.txt (CUDA 12.6 wheel).
+ultralytics
+opencv-python
+numpy
+pandas
+matplotlib
+seaborn
+Pillow
+PyYAML
+scikit-learn
+tqdm
+albumentations
+tensorboard
+mlflow
+pytest
+ruff
