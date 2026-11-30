@@ -11,19 +11,39 @@ Usage:
 from __future__ import annotations
 
 import argparse
+import os
 from pathlib import Path
+
+# Before Ultralytics import: keep its settings off C: and off other projects.
+os.environ.setdefault("YOLO_CONFIG_DIR", r"D:\dev-cache\ultralytics")
 
 import torch
 import yaml
 from ultralytics import YOLO
 
-from edge_brain.paths import PROJECT_ROOT
+from edge_brain.paths import PROCESSED_YOLO, PROJECT_ROOT
 from edge_brain.training.seed import set_seed
 
 
 def load_config(path: Path) -> dict:
     with path.open(encoding="utf-8") as handle:
         return yaml.safe_load(handle)
+
+
+def resolved_data_yaml() -> Path:
+    """Point Ultralytics at this repo's processed set.
+
+    A relative `path:` is resolved from the process cwd, then from the
+    global Ultralytics datasets dir. Either miss starts their downloader
+    and their converter. The absolute path removes that branch.
+    """
+    source = PROJECT_ROOT / "configs" / "data" / "visdrone.yaml"
+    data = load_config(source)
+    data["path"] = str(PROCESSED_YOLO.resolve())
+    output = PROJECT_ROOT / "experiments" / "visdrone.resolved.yaml"
+    output.parent.mkdir(parents=True, exist_ok=True)
+    output.write_text(yaml.safe_dump(data, sort_keys=False), encoding="utf-8")
+    return output
 
 
 def parse_args() -> argparse.Namespace:
@@ -51,7 +71,8 @@ def main() -> None:
     print("CUDA runtime:", torch.version.cuda)
     print("Config:", config_path)
 
-    data_yaml = PROJECT_ROOT / "configs" / "data" / "visdrone.yaml"
+    data_yaml = resolved_data_yaml()
+    print("Data:", data_yaml)
     model = YOLO(config["model"]["architecture"])
     results = model.train(
         data=str(data_yaml),
@@ -65,6 +86,7 @@ def main() -> None:
         weight_decay=config["training"]["weight_decay"],
         amp=config["training"]["amp"],
         patience=config["training"]["patience"],
+        max_det=config["training"]["max_det"],
         project=str(PROJECT_ROOT / config["output"]["project"]),
         name=config["experiment"]["name"],
         seed=config["experiment"]["seed"],

@@ -1,0 +1,18 @@
+# Install torch first from requirements-torch.txt (CUDA 13.0 wheel for RTX 3070).
+# Then: pip install --upgrade-strategy only-if-needed -r requirements.txt
+# only-if-needed keeps the cu130 torch wheel from being replaced by PyPI.
+ultralytics==8.4.223
+opencv-python==5.1.0.95
+numpy==2.5.5
+pandas==3.1.2
+matplotlib==3.11.2
+seaborn==0.13.2
+Pillow==13.0.0
+PyYAML==6.0.4
+scikit-learn==1.9.1
+tqdm==4.70.1
+albumentations==2.0.8
+tensorboard==2.21.0
+mlflow==3.18.0
+pytest==9.2.0
+ruff==0.17.6

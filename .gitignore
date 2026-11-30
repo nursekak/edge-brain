@@ -27,6 +27,8 @@ experiments/**
 !experiments/.gitkeep
 runs/
 mlruns/
+mlflow.db
+mlflow.db-journal
 *.pt
 *.onnx
 *.rknn

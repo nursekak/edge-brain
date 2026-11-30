@@ -1,7 +1,9 @@
-# Pascal (sm_61) pin. Do not replace with a default PyPI / cu130+ wheel.
-# PyTorch 2.14.1+cu126 is the last official prebuilt wheel that still
-# ships Maxwell/Pascal/Volta kernels. 2.15+ CUDA 13 wheels start at sm_75.
---index-url https://download.pytorch.org/whl/cu126
+# This machine: RTX 3070 (Ampere, sm_86, 8 GB), driver CUDA UMD 13.5.
+# torch 2.14.1 is the pinned release. The cu130 wheel matches that driver.
+# CUDA 13 builds drop Pascal (sm_61) and still ship Ampere cubins (sm_80/sm_86).
+# The older cu126 pin was only required for the P106-100. Do not use it here.
+# Do not `pip install torch` from default PyPI: that index is not this pin.
+--index-url https://download.pytorch.org/whl/cu130
 --extra-index-url https://pypi.org/simple
 torch==2.14.1
 torchvision==0.29.1
