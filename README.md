@@ -20,6 +20,7 @@ EDGE BRAIN изучает обнаружение объектов на кадр�
 
 - Предобработка, проверка разметки, EDA и конфиги экспериментов принадлежат проекту.
 - Детектор Sprint 01 — Ultralytics YOLO11n. Это реализация, а не скрытая часть пайплайна. Лицензия зависимости: AGPL-3.0.
+- Собственный код, конфиги и документация этого репозитория — MIT, файл [LICENSE](LICENSE).
 - Train, validation и test-dev не перемешиваются.
 - Сырые аннотации VisDrone не редактируются.
 - Один эксперимент меняет один фактор. Текущий baseline этот фактор не меняет: он сам является контролем.
@@ -242,6 +243,7 @@ Repository rules:
 
 - Preprocessing, annotation checks, EDA, and experiment configs belong to this project.
 - The Sprint 01 detector is Ultralytics YOLO11n. That dependency is AGPL-3.0.
+- This repository's own code, configs, and documentation are MIT. See [LICENSE](LICENSE).
 - Train, validation, and test-dev are never mixed.
 - Raw VisDrone annotations are never edited.
 - One experiment changes one factor. The current baseline is the control, so its factors stay put.
