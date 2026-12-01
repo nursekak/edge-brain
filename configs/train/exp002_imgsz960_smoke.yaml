@@ -1,0 +1,25 @@
+experiment:
+  name: visdrone_yolo11n_imgsz960_smoke
+  seed: 42
+
+# Two-epoch memory and speed check for EXP-002 at batch 4. Not a result.
+model:
+  architecture: yolo11n.pt
+  pretrained: true
+
+training:
+  epochs: 2
+  image_size: 960
+  batch_size: 4
+  workers: 2
+  device: 0
+  optimizer: AdamW
+  learning_rate: 0.001
+  weight_decay: 0.0005
+  amp: true
+  patience: 20
+  max_det: 902
+
+output:
+  project: experiments/detection
+  save_period: 1

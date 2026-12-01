@@ -1,0 +1,47 @@
+{
+  "ultralytics": "8.4.223",
+  "weights": "experiments\\detection\\visdrone_yolo11n_baseline\\weights\\best.pt",
+  "weights_sha256": "68df6f1cbf9e50d774a40e3759e32d31e68a86391c37e38461789cb0fe7873d1",
+  "checkpoint_head": {
+    "head": "Detect",
+    "end2end": false
+  },
+  "validator_end2end": false,
+  "settings": {
+    "imgsz": 640,
+    "batch": 8,
+    "quantize": 16,
+    "conf": 0.001,
+    "iou": 0.7,
+    "max_det": 10000,
+    "max_nms": 30000,
+    "rect": true
+  },
+  "baseline_max_det": 902,
+  "baseline_truncation_free": false,
+  "hooks_change_metrics": false,
+  "control_without_hooks": {
+    "precision": 0.45743085178746556,
+    "recall": 0.3324788159996651,
+    "mAP50": 0.33040904951495725,
+    "mAP50_95": 0.18501747515520212
+  },
+  "with_hooks": {
+    "precision": 0.45743085178746556,
+    "recall": 0.3324788159996651,
+    "mAP50": 0.33040904951495725,
+    "mAP50_95": 0.18501747515520212
+  },
+  "trainer_style": {
+    "precision": 0.45853,
+    "recall": 0.33249,
+    "mAP50": 0.3286,
+    "mAP50_95": 0.18439
+  },
+  "results_csv_epoch_90": {
+    "precision": 0.45512,
+    "recall": 0.33424,
+    "mAP50": 0.32868,
+    "mAP50_95": 0.18466
+  }
+}

@@ -6,6 +6,8 @@ Research stack for aerial object detection. Sprint 01 freezes a reproducible Vis
 
 **Control point.** `imgsz=640`. Run `visdrone_yolo11n_baseline` finished 100 epochs. `best.pt` is epoch 90: precision 0.455, recall 0.334, mAP50 0.329, mAP50-95 0.185. Curves, the class table, and the confusion matrix: [docs/baseline](docs/baseline/README.md). Two-epoch mAP50 of 0.187 was a plumbing check, not this score.
 
+**Audited evaluation.** The validation cap `max_det=902` truncated 445 of 548 images; uncut, mAP50-95 is 0.1850. Three separately verified metrics ([spec](docs/eval/metrics-spec.md), [parity](docs/baseline/evaluator_parity.md)): Ultralytics parity, COCO-style by object size (AP tiny 0.045, small 0.134, medium 0.280, large 0.449), and the official VisDrone toolkit (`AP_all` 18.76%). EXP-002 (`imgsz=960`) is specified and smoke-tested: [docs/experiments/EXP-002-imgsz960.md](docs/experiments/EXP-002-imgsz960.md).
+
 ---
 
 ## Русский
@@ -25,10 +27,10 @@ EDGE BRAIN изучает обнаружение объектов на кадр�
 Дальше по плану:
 
 1. Контрольная точка записана: конфиг, версии пакетов, `results.csv` и графики. Веса `best.pt` и `last.pt` лежат локально и в git не входят.
-2. Ошибки разобраны по confusion matrix, PR-кривым и кадрам validation. Отчёт: [docs/baseline](docs/baseline/README.md).
-3. Качество отдельно для tiny / small / medium / large ещё не посчитано. Одного mAP недостаточно.
-4. Следующее сравнение меняет один фактор: `imgsz=640` против `imgsz=960` при прочих равных. Затем batch и аугментации.
-5. После устойчивого детектора подключить ByteTrack и собирать временные последовательности координат.
+2. Ошибки разобраны по confusion matrix, PR-кривым, кадрам validation и типам FP/FN. Отчёт: [docs/baseline](docs/baseline/README.md).
+3. Качество по tiny / small / medium / large посчитано собственным evaluator, сверенным с `pycocotools` и с официальным тулкитом VisDrone. Спецификация: [docs/eval/metrics-spec.md](docs/eval/metrics-spec.md).
+4. EXP-002 меняет один фактор: `imgsz=640` против `imgsz=960`. Протокол, правила решения и smoke: [docs/experiments/EXP-002-imgsz960.md](docs/experiments/EXP-002-imgsz960.md). Полный прогон ждёт подтверждения. Затем batch и аугментации.
+5. После устойчивого детектора подключить ByteTrack и собирать временные последовательности координат. VisDrone2019-DET — отдельные кадры, для трекинга понадобится VisDrone2019-VID или MOT.
 
 Перенос на Orange Pi 5 Pro — отдельное окружение и отдельная задача. Тренировочный пин PyTorch туда не копируется.
 
@@ -194,6 +196,19 @@ $proxy = "http://127.0.0.1:10809"
 
 `download` сам архивы не скачивает. Он распаковывает уже положенные zip и проверяет имена `VisDrone2019-DET-train`, `VisDrone2019-DET-val`, `VisDrone2019-DET-test-dev`.
 
+Оценка. Эталоны нужны только для тестов и сверки: `pycocotools` из `requirements-dev.txt`, GNU Octave portable в `D:\dev-cache\octave` и клон [VisDrone2018-DET-toolkit](https://github.com/VisDrone/VisDrone2018-DET-toolkit) в `D:\dev-cache\visdrone-toolkit`. Пути меняются переменными `EDGE_BRAIN_OCTAVE` и `EDGE_BRAIN_VISDRONE_TOOLKIT`.
+
+```powershell
+& $py -m pip install --proxy $proxy --upgrade-strategy only-if-needed -r requirements-dev.txt
+& $py -m pytest -q
+& $py scripts\audit_val_limits.py
+& $py scripts\evaluate.py
+& $py scripts\input_geometry_report.py
+& $py scripts\benchmark_inference.py
+```
+
+`audit_val_limits.py` пишет выгрузку `experiments/detection/<run>/eval/val_capture.npz`. `evaluate.py` по ней считает M1, M2, M3, сверку, ошибки и bootstrap; на RTX 3070 и 12 потоках это около 40 минут, из них 30 — bootstrap.
+
 ### 8. Каталоги
 
 ```
@@ -201,10 +216,15 @@ configs/          параметры экспериментов, не код
 data/raw/         неизменяемые оригиналы
 data/processed/   YOLO-датасет
 data/reports/     EDA
-src/edge_brain/   конвертер, проверка, EDA
+src/edge_brain/   конвертер, проверка, EDA, evaluator
 scripts/          точки входа
+tools/            драйвер тулкита VisDrone для Octave
+tests/            тесты конвертера и синтетические случаи метрик
 experiments/      артефакты прогонов, не коммитятся
-docs/baseline/    отчёт контрольной точки и графики
+docs/baseline/    отчёт контрольной точки, графики, оценка
+docs/eval/        спецификация метрик
+docs/analysis/    геометрия входа
+docs/experiments/ протоколы экспериментов и сравнение
 docs/reproducibility/   снимок окружения контрольной точки
 ```
 
@@ -227,10 +247,10 @@ Repository rules:
 Sequence from here:
 
 1. The control point is recorded: config, package versions, `results.csv`, and the figures. `best.pt` and `last.pt` stay on disk and are not in git.
-2. Errors are read from the confusion matrix, the PR curves, and the validation frames. Report: [docs/baseline](docs/baseline/README.md).
-3. Quality split by tiny / small / medium / large is not computed yet. A single mAP does not describe VisDrone.
-4. The next comparison changes one factor: `imgsz=640` against `imgsz=960`, everything else held. Then batch size, then augmentation.
-5. Once the detector is stable, attach ByteTrack and start storing coordinate sequences.
+2. Errors are read from the confusion matrix, the PR curves, the validation frames, and FP/FN types. Report: [docs/baseline](docs/baseline/README.md).
+3. Quality by tiny / small / medium / large comes from this project's evaluator, checked against `pycocotools` and the official VisDrone toolkit. Spec: [docs/eval/metrics-spec.md](docs/eval/metrics-spec.md).
+4. EXP-002 changes one factor: `imgsz=640` against `imgsz=960`. Protocol, decision rules, and smoke test: [docs/experiments/EXP-002-imgsz960.md](docs/experiments/EXP-002-imgsz960.md). The full run waits for approval. Batch size and augmentation come after.
+5. Once the detector is stable, attach ByteTrack and start storing coordinate sequences. VisDrone2019-DET is still images; tracking needs VisDrone2019-VID or MOT.
 
 Orange Pi 5 Pro deployment is a separate environment and a separate task. The training PyTorch pin is not copied there.
 
@@ -396,6 +416,19 @@ If CUDA is unavailable, do not download VisDrone and do not train.
 
 `download` does not fetch archives. It unpacks zips already placed in `data/raw/VisDrone/` and checks the folder names `VisDrone2019-DET-train`, `VisDrone2019-DET-val`, and `VisDrone2019-DET-test-dev`.
 
+Evaluation. The references are needed only for tests and parity: `pycocotools` from `requirements-dev.txt`, GNU Octave portable in `D:\dev-cache\octave`, and a clone of [VisDrone2018-DET-toolkit](https://github.com/VisDrone/VisDrone2018-DET-toolkit) in `D:\dev-cache\visdrone-toolkit`. Override the paths with `EDGE_BRAIN_OCTAVE` and `EDGE_BRAIN_VISDRONE_TOOLKIT`.
+
+```powershell
+& $py -m pip install --proxy $proxy --upgrade-strategy only-if-needed -r requirements-dev.txt
+& $py -m pytest -q
+& $py scripts\audit_val_limits.py
+& $py scripts\evaluate.py
+& $py scripts\input_geometry_report.py
+& $py scripts\benchmark_inference.py
+```
+
+`audit_val_limits.py` writes the capture `experiments/detection/<run>/eval/val_capture.npz`. `evaluate.py` computes M1, M2, M3, parity, errors, and the bootstrap from it; on the RTX 3070 with 12 threads that takes about 40 minutes, 30 of them for the bootstrap.
+
 ### 8. Layout
 
 ```
@@ -403,9 +436,14 @@ configs/          experiment parameters, not code
 data/raw/         immutable originals
 data/processed/   YOLO dataset
 data/reports/     EDA
-src/edge_brain/   converter, validation, EDA
+src/edge_brain/   converter, validation, EDA, evaluator
 scripts/          entry points
+tools/            VisDrone toolkit driver for Octave
+tests/            converter tests and synthetic metric cases
 experiments/      run artifacts, not committed
-docs/baseline/    control-point report and figures
+docs/baseline/    control-point report, figures, evaluation
+docs/eval/        metric specification
+docs/analysis/    input geometry
+docs/experiments/ experiment protocols and comparison
 docs/reproducibility/   frozen environment of the control run
 ```

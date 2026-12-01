@@ -1,0 +1,3 @@
+# Reference implementations for evaluator tests and parity checks only.
+# Install after requirements.txt with --upgrade-strategy only-if-needed.
+pycocotools==2.0.11

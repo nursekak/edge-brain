@@ -1,0 +1,28 @@
+experiment:
+  name: visdrone_yolo11n_imgsz960
+  seed: 42
+
+# EXP-002. One factor changes against configs/train/baseline.yaml: image_size.
+# Protocol and decision rules: docs/experiments/EXP-002-imgsz960.md.
+model:
+  architecture: yolo11n.pt
+  pretrained: true
+
+training:
+  epochs: 100
+  image_size: 960
+  # Same batch as the baseline. If 960 does not fit at batch 4, this run stops
+  # and a new protocol is agreed; the batch is not changed silently.
+  batch_size: 4
+  workers: 2
+  device: 0
+  optimizer: AdamW
+  learning_rate: 0.001
+  weight_decay: 0.0005
+  amp: true
+  patience: 20
+  max_det: 902
+
+output:
+  project: experiments/detection
+  save_period: 10

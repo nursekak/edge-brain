@@ -139,11 +139,113 @@ PR, precision, recall и F1 по классам:
 
 Карта не была занята целиком. Ускорение через `workers` или `cache=disk` существует и в этот прогон сознательно не вносилось: это был бы другой запуск.
 
-### 8. Чего этот отчёт не утверждает
+### 8. Пределы детекций: validation baseline была слегка обрезана
+
+Скрипт `scripts/audit_val_limits.py`, данные: [max_det_sensitivity.csv](max_det_sensitivity.csv), [max_det_audit.json](max_det_audit.json).
+
+| `max_det` запрошен | применён | кадров на пределе | mAP50 | mAP50-95 |
+|---:|---:|---:|---:|---:|
+| 100 | 100 | 542 | 0.2798 | 0.1660 |
+| 300 | 317 | 508 | 0.3185 | 0.1809 |
+| 301 | 301 | 510 | 0.3179 | 0.1806 |
+| 500 | 500 | 486 | 0.3245 | 0.1831 |
+| 902 | 902 | 445 | 0.3286 | 0.1844 |
+| 2000 | 2000 | 184 | 0.3302 | 0.1850 |
+| 10000 | 10000 | 0 | 0.3304 | 0.1850 |
+
+- `max_det=902` действительно доходит до NMS validation. Но при `conf=0.001` NMS оставляет больше 902 рамок на 445 кадрах из 548. Отрезаются самые неуверенные детекции: precision и recall в точке максимума F1 начиная с 500 не меняются (0.457 и 0.332). mAP50-95 занижен на 0.0006, mAP50 — на 0.0018.
+- `max_nms=30000` не срабатывает: кандидатов на кадр максимум 6928. Лимит NMS по времени не сработал ни разу. Голова `Detect` в `best.pt` не end2end.
+- 300 — особое значение: Ultralytics поднимает его до 317, максимума разметки на кадр val. Явное 301 остаётся 301.
+- Хуки замера результат не меняют: прогон без них совпал побитно.
+- 0.18466 из `results.csv` (эпоха 90) считались на EMA-весах в fp32 без слияния Conv+BN. Тем же путём, что у тренера, `best.pt` даёт 0.18439; standalone validation в fp16 со слиянием — 0.18445. `best.pt` хранит EMA в fp16, поэтому побитно повторить 0.18466 из файла нельзя; расхождение 0.0003.
+- Все дальнейшие метрики считаются по выгрузке с `max_det=10000`, без усечения. Обучение и выбор `best.pt` не менялись.
+
+### 9. Три метрики и их сверка
+
+Спецификация: [../eval/metrics-spec.md](../eval/metrics-spec.md). Сверка: [evaluator_parity.md](evaluator_parity.md).
+
+| Метрика | Значение | Сверка |
+|---|---:|---|
+| M1 Ultralytics parity, mAP50-95 / mAP50 | 0.1850 / 0.3304 | 0 расхождений с валидатором на 940965 детекциях |
+| M2 COCO-style, AP / AP50, `maxDets=500` | 0.1851 / 0.3305 | совпадение с `pycocotools` на 548 кадрах |
+| M3 тулкит VisDrone, `AP_all` / AP50 | 18.76% / 34.89% | совпадение с тулкитом под Octave на 50 кадрах |
+
+M1 и M2 почти равны: сопоставление в Ultralytics 8.4 устроено как в COCO. Отличаются предел (на кадр против на кадр и класс), координаты и правило равного IoU.
+
+M3 выше по построению, причины не разложены количественно:
+
+- тулкит удаляет детекции, которые не меньше чем наполовину лежат в зонах ignored;
+- среднее взвешено числом кадров с классом;
+- AP считается по VOC по всем точкам.
+
+### 10. Качество по размерам
+
+M2, `maxDets=500`, 95% интервал bootstrap по кадрам val (1000 повторов). Числа рамок посчитаны по полуоткрытым бинам; COCO включает границы в оба соседних бина.
+
+| Размер, площадь в пикселях исходного кадра | Рамок val | AP | AP50 | AR | Интервал AP |
+|---|---:|---:|---:|---:|---|
+| tiny `< 16²` | 11950 | 0.045 | 0.129 | 0.172 | [0.040, 0.053] |
+| small `16²–32²` | 14625 | 0.134 | 0.298 | 0.357 | [0.128, 0.144] |
+| medium `32²–96²` | 11116 | 0.280 | 0.473 | 0.542 | [0.269, 0.296] |
+| large `≥ 96²` | 1068 | 0.449 | 0.583 | 0.687 | [0.419, 0.543] |
+| coco_small `< 32²` | 26575 | 0.098 | 0.226 | 0.284 | [0.093, 0.105] |
+| all | 38759 | 0.185 | 0.331 | 0.389 | [0.177, 0.195] |
+
+AP tiny в 10 раз ниже AP large. Почти 70% рамок val — tiny и small, и на них AP 0.045 и 0.134.
+
+Правило площади COCO на tiny исключило 674707 непарных детекций, которые модель поставила с площадью вне tiny ([eval/m2_by_area.csv](eval/m2_by_area.csv)). Значит, AP tiny описывает качество на tiny-объектах без штрафа за FP других размеров.
+
+По классам: [eval/m2_class_ap.csv](eval/m2_class_ap.csv). На tiny у car AP 0.131, у остальных классов 0.013–0.077.
+
+### 11. Ошибки в рабочей точке
+
+Рабочая точка — уверенность 0.190, максимум средней F1, как на `BoxF1_curve.png`. Сопоставление COCO при IoU 0.5. Таблицы: [eval/fn_by_class_size.csv](eval/fn_by_class_size.csv), [eval/fp_by_class_type.csv](eval/fp_by_class_type.csv), [eval/fp_by_size_type.csv](eval/fp_by_size_type.csv).
+
+TP 18516, FP 15807, FN 20243.
+
+| Размер | Рамок | Пропущено | Recall | Доля всех FN |
+|---|---:|---:|---:|---:|
+| tiny | 11950 | 9651 | 0.19 | 48% |
+| small | 14625 | 7674 | 0.48 | 38% |
+| medium | 11116 | 2794 | 0.75 | 14% |
+| large | 1068 | 124 | 0.88 | 0.6% |
+
+86% пропусков приходятся на tiny и small.
+
+| Тип FP | Число | Доля |
+|---|---:|---:|
+| путаница класса | 4897 | 31% |
+| фон | 4633 | 29% |
+| локализация, IoU 0.1–0.5 | 3542 | 22% |
+| дубль | 2735 | 17% |
+
+Самые уверенные FP — почти все путаница car и van. 1319 FP (8%) лежат в зонах ignored: тулкит VisDrone их бы удалил.
+
+32 случайных пропуска tiny и small:
+
+![FN tiny и small](eval/fn_tiny_small.jpg)
+
+32 самых уверенных FP; подпись — тип, класс детекции, уверенность:
+
+![Самые уверенные FP](eval/fp_most_confident.jpg)
+
+### 12. Цена инференса
+
+RTX 3070, batch 1, fp16, настройки predict (`conf=0.25`, `iou=0.7`):
+
+- предобработка 1.6 мс, сеть 9.3 мс, NMS 1.7 мс;
+- вместе 12.7 мс, это 79 кадров/с; P95 14.5 мс;
+- с чтением JPEG — 17.3 мс, P95 21.0 мс;
+- пик памяти инференса 44 МиБ.
+
+При batch 1 время сети упирается в запуск ядер: на validation с batch 8 сеть тратит 1.5 мс на кадр. Данные: [../experiments/benchmark_visdrone_yolo11n_baseline.json](../experiments/benchmark_visdrone_yolo11n_baseline.json).
+
+### 13. Чего этот отчёт не утверждает
 
 - mAP50 0.329 — не качество детектора «вообще». Это YOLO11n на 640 при замороженном протоколе.
-- Разбиение tiny / small / medium / large по предсказаниям не посчитано. Порог 1% площади из EDA сюда не подставляется.
-- `imgsz=960`, другой batch и отключение mosaic — отдельные эксперименты. Здесь они не сравнивались.
+- AP по размерам — это семантика COCO area ranges с ограничением из раздела 10, а не полное качество на мелких объектах.
+- `imgsz=960`, другой batch и отключение mosaic — отдельные эксперименты. Протокол EXP-002: [../experiments/EXP-002-imgsz960.md](../experiments/EXP-002-imgsz960.md).
+- Один seed: интервалы bootstrap описывают выборку val, а не разброс обучения.
 - Test-dev не оценивался.
 - Orange Pi в этот результат не входит.
 
@@ -280,10 +382,112 @@ The `time` column of `results.csv` at epoch 100 is 11102 s, 3 h 5 min. Process w
 
 The card was not full. A faster run via `workers` or `cache=disk` exists and was deliberately not applied here. That would have been a different launch.
 
-### 8. What this report does not claim
+### 8. Detection limits: baseline validation was slightly truncated
+
+Script `scripts/audit_val_limits.py`, data: [max_det_sensitivity.csv](max_det_sensitivity.csv), [max_det_audit.json](max_det_audit.json).
+
+| `max_det` requested | applied | images at cap | mAP50 | mAP50-95 |
+|---:|---:|---:|---:|---:|
+| 100 | 100 | 542 | 0.2798 | 0.1660 |
+| 300 | 317 | 508 | 0.3185 | 0.1809 |
+| 301 | 301 | 510 | 0.3179 | 0.1806 |
+| 500 | 500 | 486 | 0.3245 | 0.1831 |
+| 902 | 902 | 445 | 0.3286 | 0.1844 |
+| 2000 | 2000 | 184 | 0.3302 | 0.1850 |
+| 10000 | 10000 | 0 | 0.3304 | 0.1850 |
+
+- `max_det=902` does reach validation NMS. At `conf=0.001`, though, NMS keeps more than 902 boxes on 445 of 548 images. The cut drops the least confident detections: precision and recall at the max-F1 point stop changing from 500 up (0.457 and 0.332). mAP50-95 was understated by 0.0006 and mAP50 by 0.0018.
+- `max_nms=30000` never triggers: the largest per-image candidate count is 6928. The NMS time limit never fired. The `Detect` head in `best.pt` is not end2end.
+- 300 is special: Ultralytics raises it to 317, the per-image label maximum on val. An explicit 301 stays 301.
+- The measuring hooks do not change the result: a run without them matched bit for bit.
+- The 0.18466 in `results.csv` (epoch 90) came from fp32 EMA weights with Conv and BN unfused. The trainer's own path on `best.pt` gives 0.18439; standalone fp16 validation with fusion gives 0.18445. `best.pt` stores the EMA in fp16, so 0.18466 cannot be reproduced bit for bit from the file; the gap is 0.0003.
+- Every metric below uses a capture with `max_det=10000`, uncut. Training and the choice of `best.pt` were not changed.
+
+### 9. Three metrics and their parity
+
+Spec: [../eval/metrics-spec.md](../eval/metrics-spec.md). Parity: [evaluator_parity.md](evaluator_parity.md).
+
+| Metric | Value | Parity |
+|---|---:|---|
+| M1 Ultralytics parity, mAP50-95 / mAP50 | 0.1850 / 0.3304 | 0 mismatches with the validator on 940965 detections |
+| M2 COCO-style, AP / AP50, `maxDets=500` | 0.1851 / 0.3305 | matches `pycocotools` on 548 images |
+| M3 VisDrone toolkit, `AP_all` / AP50 | 18.76% / 34.89% | matches the toolkit under Octave on 50 images |
+
+M1 and M2 are close because Ultralytics 8.4 matching follows COCO. They differ in the cap (per image versus per image and class), in coordinates, and in the equal-IoU rule.
+
+M3 is higher by construction; the causes are not split out numerically:
+
+- the toolkit drops detections that lie at least half inside ignored regions;
+- the mean is weighted by the number of images containing each class;
+- AP is VOC all-point.
+
+### 10. Quality by size
+
+M2, `maxDets=500`, 95% interval from the image bootstrap on val (1000 resamples). Box counts use half-open bins; COCO puts a boundary box in both neighbouring bins.
+
+| Size, area in original-image pixels | Val boxes | AP | AP50 | AR | AP interval |
+|---|---:|---:|---:|---:|---|
+| tiny `< 16²` | 11950 | 0.045 | 0.129 | 0.172 | [0.040, 0.053] |
+| small `16²–32²` | 14625 | 0.134 | 0.298 | 0.357 | [0.128, 0.144] |
+| medium `32²–96²` | 11116 | 0.280 | 0.473 | 0.542 | [0.269, 0.296] |
+| large `≥ 96²` | 1068 | 0.449 | 0.583 | 0.687 | [0.419, 0.543] |
+| coco_small `< 32²` | 26575 | 0.098 | 0.226 | 0.284 | [0.093, 0.105] |
+| all | 38759 | 0.185 | 0.331 | 0.389 | [0.177, 0.195] |
+
+AP tiny is a tenth of AP large. Almost 70% of val boxes are tiny or small, and their AP is 0.045 and 0.134.
+
+On tiny, the COCO area rule excluded 674707 unmatched detections that the model sized outside tiny ([eval/m2_by_area.csv](eval/m2_by_area.csv)). AP tiny therefore measures quality on tiny objects without a penalty for false positives of other sizes.
+
+Per class: [eval/m2_class_ap.csv](eval/m2_class_ap.csv). On tiny, car AP is 0.131; every other class is 0.013–0.077.
+
+### 11. Errors at the operating point
+
+The operating point is confidence 0.190, the maximum of mean F1, as on `BoxF1_curve.png`. COCO matching at IoU 0.5. Tables: [eval/fn_by_class_size.csv](eval/fn_by_class_size.csv), [eval/fp_by_class_type.csv](eval/fp_by_class_type.csv), [eval/fp_by_size_type.csv](eval/fp_by_size_type.csv).
+
+TP 18516, FP 15807, FN 20243.
+
+| Size | Boxes | Missed | Recall | Share of all FN |
+|---|---:|---:|---:|---:|
+| tiny | 11950 | 9651 | 0.19 | 48% |
+| small | 14625 | 7674 | 0.48 | 38% |
+| medium | 11116 | 2794 | 0.75 | 14% |
+| large | 1068 | 124 | 0.88 | 0.6% |
+
+86% of misses are tiny or small.
+
+| FP type | Count | Share |
+|---|---:|---:|
+| class confusion | 4897 | 31% |
+| background | 4633 | 29% |
+| localization, IoU 0.1–0.5 | 3542 | 22% |
+| duplicate | 2735 | 17% |
+
+The most confident false positives are almost all car versus van. 1319 false positives (8%) sit in ignored regions and would be dropped by the VisDrone toolkit.
+
+32 random tiny and small misses:
+
+![FN tiny and small](eval/fn_tiny_small.jpg)
+
+The 32 most confident false positives; caption is type, detected class, confidence:
+
+![Most confident FP](eval/fp_most_confident.jpg)
+
+### 12. Inference cost
+
+RTX 3070, batch 1, fp16, predict settings (`conf=0.25`, `iou=0.7`):
+
+- preprocessing 1.6 ms, network 9.3 ms, NMS 1.7 ms;
+- 12.7 ms in total, which is 79 frames per second; P95 14.5 ms;
+- with JPEG decode, 17.3 ms and P95 21.0 ms;
+- peak inference memory 44 MiB.
+
+At batch 1 network time is bound by kernel launches: at batch 8 in validation the network takes 1.5 ms per image. Data: [../experiments/benchmark_visdrone_yolo11n_baseline.json](../experiments/benchmark_visdrone_yolo11n_baseline.json).
+
+### 13. What this report does not claim
 
 - mAP50 0.329 is not a detector score in the abstract. It is YOLO11n at 640 under the frozen protocol.
-- Tiny / small / medium / large scores on predictions are not computed. The 1% area cutoff from the EDA is not reused as that split.
-- `imgsz=960`, a different batch, and mosaic turned off are separate experiments. They are not compared here.
+- AP by size is COCO area-range semantics with the limit stated in section 10, not complete small-object quality.
+- `imgsz=960`, a different batch, and mosaic turned off are separate experiments. EXP-002 protocol: [../experiments/EXP-002-imgsz960.md](../experiments/EXP-002-imgsz960.md).
+- One seed: bootstrap intervals describe the val sample, not training spread.
 - Test-dev was not evaluated.
 - Orange Pi is not part of this result.
