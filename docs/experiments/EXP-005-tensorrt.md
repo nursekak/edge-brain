@@ -195,6 +195,6 @@ Speed is a separate measurement, batch 1, square imgsz, the same predict setting
 
 ### 9. Следующий пункт / Next item
 
-Обучение не запускалось. Незакрытый пункт протокола — второй seed пары 640/960: интервал EXP-002 измеряет выборку val, не разброс обучения. Аугментация `scale` — следующий новый фактор после этого решения, не вместо него. ByteTrack и Orange Pi остаются вне блока.
+На момент записи этого файла второй seed не запускался. Сейчас он идёт: [EXP-006-second-seed.md](EXP-006-second-seed.md), старт 2026-12-01, чтения ещё нет. Аугментация `scale` — следующий новый фактор после этого решения, не вместо него. ByteTrack и Orange Pi остаются вне блока.
 
-Training was not started. The open protocol item is a second seed of the 640/960 pair: the EXP-002 interval measures the val sample, not training spread. The `scale` augmentation is the next new factor after that decision, not a substitute for it. ByteTrack and the Orange Pi stay outside this block.
+When this file was written, the second seed had not been started. It is running now: [EXP-006-second-seed.md](EXP-006-second-seed.md), started 2026-12-01, with no reading yet. The `scale` augmentation is the next new factor after that decision, not a substitute for it. ByteTrack and the Orange Pi stay outside this block.

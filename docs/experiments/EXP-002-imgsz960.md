@@ -61,7 +61,7 @@ The protocol was written before the full run. The seed-42 run has finished: 99 e
 
 ### 6. Ограничения
 
-- Один seed. Bootstrap оценивает разброс выборки val, а не разброс обучения. Нужен ли второй seed, решается после этого прогона.
+- Один seed. Bootstrap оценивает разброс выборки val, а не разброс обучения. Второй seed пары 640/960 записан отдельно и запущен 2026-12-01, чтения ещё нет: [EXP-006-second-seed.md](EXP-006-second-seed.md). Раздел 5 и таблица seed 42 этим не переписываются.
 - Обучение при 960 — это не только больший объект: при обучении `RandomPerspective` с `scale=0.5` уменьшает часть кадров, а mosaic собирает четыре кадра. Эти шаги одинаковы в обоих прогонах.
 - test-dev не используется.
 
@@ -174,7 +174,7 @@ The phrase "960 is better than 640" is not used. Allowed: "on the seed-42 run on
 
 ### 6. Limits
 
-- One seed. The bootstrap measures validation sampling spread, not training spread. Whether a second seed is needed is decided after this run.
+- One seed. The bootstrap measures validation sampling spread, not training spread. A second seed of the 640/960 pair is written separately and was started on 2026-12-01; there is no reading yet: [EXP-006-second-seed.md](EXP-006-second-seed.md). Section 5 and the seed-42 table are not rewritten by that.
 - Training at 960 is not only a larger object: `RandomPerspective` with `scale=0.5` shrinks some frames, and mosaic combines four frames. Those steps are identical in both runs.
 - test-dev is not used.
 
