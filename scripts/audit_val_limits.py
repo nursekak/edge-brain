@@ -30,6 +30,7 @@ from edge_brain.eval.capture import (
     run_validation,
     save_capture,
 )
+from edge_brain.eval.report import refuse_control_overwrite
 from edge_brain.paths import EXPERIMENTS_DIR, PROJECT_ROOT
 
 GRID = (100, 300, 301, 500, 902, 2000)
@@ -103,6 +104,13 @@ def main() -> None:
     parser.add_argument("--imgsz", type=int, default=640)
     parser.add_argument("--canonical-max-det", type=int, default=CANONICAL_MAX_DET)
     args = parser.parse_args()
+    args.run = args.run.resolve()
+    refuse_control_overwrite(
+        args.run,
+        args.out,
+        EXPERIMENTS_DIR / "detection" / "visdrone_yolo11n_baseline",
+        PROJECT_ROOT / "docs" / "baseline",
+    )
 
     weights = (args.run / "weights" / "best.pt").resolve()
     data_yaml = resolved_data_yaml()

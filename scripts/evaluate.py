@@ -34,7 +34,7 @@ from edge_brain.eval.boxes import clip_ltwh, xyxy_to_ltwh
 from edge_brain.eval.capture import load_capture
 from edge_brain.eval.octave import find_octave, run_toolkit
 from edge_brain.eval.references import pycocotools_eval
-from edge_brain.eval.report import write_csv, write_json
+from edge_brain.eval.report import refuse_control_overwrite, write_csv, write_json
 from edge_brain.paths import EXPERIMENTS_DIR, PROJECT_ROOT, RAW_VISDRONE
 
 PARITY_SEED = 0
@@ -326,6 +326,13 @@ def main() -> None:
     )
     args = parser.parse_args()
     args.run = args.run.resolve()
+    baseline_run = EXPERIMENTS_DIR / "detection" / "visdrone_yolo11n_baseline"
+    refuse_control_overwrite(
+        args.run,
+        args.out,
+        baseline_run,
+        PROJECT_ROOT / "docs" / "baseline" / "eval",
+    )
     if args.split == "test-dev" and not args.final_holdout:
         raise SystemExit(
             "test-dev is the held-out split; pass --final-holdout to evaluate it"

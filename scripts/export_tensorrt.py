@@ -25,6 +25,7 @@ from ultralytics import YOLO
 from ultralytics.engine.exporter import Exporter
 
 from edge_brain.data.dataset_yaml import resolved_data_yaml
+from edge_brain.data.label_cache import preserve_train_label_cache
 from edge_brain.eval.report import write_json
 from edge_brain.paths import PROCESSED_YOLO
 
@@ -123,9 +124,16 @@ def main() -> None:
         export_kwargs["data"] = str(data_yaml)
         export_kwargs["split"] = "train"
         export_kwargs["fraction"] = CALIBRATION_COUNT
-    exported = model.export(**export_kwargs)
+    try:
+        if args.quantize == 8:
+            with preserve_train_label_cache():
+                exported = model.export(**export_kwargs)
+        else:
+            exported = model.export(**export_kwargs)
+    finally:
+        if guard is not None:
+            Exporter.get_int8_calibration_dataloader = guard["restore"]
     if guard is not None:
-        Exporter.get_int8_calibration_dataloader = guard["restore"]
         if not guard["called"]:
             raise SystemExit("INT8 export finished without a calibration dataloader.")
         if not list_path.is_file():

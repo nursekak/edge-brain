@@ -1,13 +1,15 @@
-"""Paired comparison of two evaluated runs with the pre-registered EXP-002 rules.
+"""Paired comparison of two evaluated runs.
 
 Both runs must be evaluated by scripts/evaluate.py on the same val image list
 with the same bootstrap seed. Differences are run_b - run_a on identical
-resamples. Rules: docs/experiments/EXP-002-imgsz960.md, section 5.
+resamples. The default report is the intervals only. `--rules exp002` adds
+the EXP-002 decision from docs/experiments/EXP-002-imgsz960.md, section 5.
 
 Usage:
-    python scripts/compare_runs.py \
-        --a experiments/detection/visdrone_yolo11n_baseline \
-        --b experiments/detection/visdrone_yolo11n_imgsz960 \
+    python scripts/compare_runs.py \\
+        --a experiments/detection/visdrone_yolo11n_baseline \\
+        --b experiments/detection/visdrone_yolo11n_imgsz960-2 \\
+        --rules exp002 \\
         --out docs/experiments/EXP-002-result.json
 """
 
@@ -52,6 +54,12 @@ def main() -> None:
         "--b", type=Path, required=True, help="Experiment run directory."
     )
     parser.add_argument("--out", type=Path, required=True)
+    parser.add_argument(
+        "--rules",
+        choices=("none", "exp002"),
+        default="none",
+        help="none writes intervals only. exp002 adds the resolution decision.",
+    )
     args = parser.parse_args()
 
     a, b = load(args.a), load(args.b)
@@ -60,7 +68,9 @@ def main() -> None:
     metrics = sorted(k for k in a if k != "stems")
     diffs = {k: paired_difference(a[k], b[k]) for k in metrics}
     report = {"control": str(args.a), "experiment": str(args.b), "differences": diffs}
-    report["decision"] = decide(diffs)
+    if args.rules == "exp002":
+        report["rules"] = "docs/experiments/EXP-002-imgsz960.md section 5"
+        report["decision"] = decide(diffs)
     write_json(args.out, report)
     print(json.dumps(report, indent=2))
 

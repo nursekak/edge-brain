@@ -14,15 +14,27 @@ import argparse
 import os
 from pathlib import Path
 
-# Before Ultralytics import: keep its settings off C: and off other projects.
-os.environ.setdefault("YOLO_CONFIG_DIR", r"D:\dev-cache\ultralytics")
+# Before Ultralytics import: keep caches on D:. C: is nearly full, and a
+# foreign YOLO_CONFIG_DIR must not leak into this run.
+_CACHE_ENV = {
+    "TEMP": r"D:\dev-cache\temp",
+    "TMP": r"D:\dev-cache\temp",
+    "PIP_CACHE_DIR": r"D:\dev-cache\pip",
+    "TORCH_HOME": r"D:\dev-cache\torch",
+    "HF_HOME": r"D:\dev-cache\huggingface",
+    "ULTRALYTICS_CACHE_DIR": r"D:\dev-cache\ultralytics",
+    "YOLO_CONFIG_DIR": r"D:\dev-cache\ultralytics",
+}
+for _key, _value in _CACHE_ENV.items():
+    os.environ[_key] = _value
+    Path(_value).mkdir(parents=True, exist_ok=True)
 
-import torch
-import yaml
-from ultralytics import YOLO
+import torch  # noqa: E402
+import yaml  # noqa: E402
+from ultralytics import YOLO  # noqa: E402
 
-from edge_brain.paths import PROCESSED_YOLO, PROJECT_ROOT
-from edge_brain.training.seed import set_seed
+from edge_brain.paths import PROCESSED_YOLO, PROJECT_ROOT  # noqa: E402
+from edge_brain.training.seed import set_seed  # noqa: E402
 
 
 def load_config(path: Path) -> dict:
@@ -59,7 +71,9 @@ def parse_args() -> argparse.Namespace:
 
 def main() -> None:
     args = parse_args()
-    config_path = args.config if args.config.is_absolute() else PROJECT_ROOT / args.config
+    config_path = args.config
+    if not config_path.is_absolute():
+        config_path = PROJECT_ROOT / config_path
     config = load_config(config_path)
     set_seed(config["experiment"]["seed"])
 
