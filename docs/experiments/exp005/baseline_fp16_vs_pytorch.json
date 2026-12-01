@@ -1,0 +1,62 @@
+{
+  "control": "experiments\\detection\\visdrone_yolo11n_baseline",
+  "experiment": "experiments\\detection\\visdrone_yolo11n_baseline_trt_fp16",
+  "differences": {
+    "m2_ap50_all": {
+      "mean": 0.006206371637547065,
+      "low": 0.0009763557109093375,
+      "high": 0.011298967303249585,
+      "verdict": "increase"
+    },
+    "m2_ap_all": {
+      "mean": 0.005235867328703316,
+      "low": 0.0018722622438539943,
+      "high": 0.008638854443125772,
+      "verdict": "increase"
+    },
+    "m2_ap_coco_small": {
+      "mean": 0.0052021337293631145,
+      "low": 0.0014905915420622615,
+      "high": 0.009328883065584576,
+      "verdict": "increase"
+    },
+    "m2_ap_large": {
+      "mean": -0.023727205560497844,
+      "low": -0.05950271188645982,
+      "high": 0.007422778443198266,
+      "verdict": "within noise"
+    },
+    "m2_ap_medium": {
+      "mean": 0.006953264716641276,
+      "low": 0.00046768384337249786,
+      "high": 0.013983565824552735,
+      "verdict": "increase"
+    },
+    "m2_ap_small": {
+      "mean": 0.005830526491931393,
+      "low": 0.000747457070689297,
+      "high": 0.011452454905503158,
+      "verdict": "increase"
+    },
+    "m2_ap_tiny": {
+      "mean": 0.004659421047188289,
+      "low": 0.00021675132938069898,
+      "high": 0.00907925659923198,
+      "verdict": "increase"
+    },
+    "m2_ar_tiny": {
+      "mean": 0.015308336314665884,
+      "low": 0.005301027955745175,
+      "high": 0.026208921814565037,
+      "verdict": "increase"
+    },
+    "m3_ap_all": {
+      "mean": 0.6388115760989299,
+      "low": 0.41920310137653366,
+      "high": 0.8624062672853009,
+      "verdict": "increase"
+    }
+  },
+  "reading": "FP16 AP tiny lies above zero. The increase is recorded and is not called a better detector. INT8 for this checkpoint is read.",
+  "reading_source": "docs/experiments/EXP-005-tensorrt.md section 5"
+}

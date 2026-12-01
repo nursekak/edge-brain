@@ -16,3 +16,6 @@ tensorboard==2.21.0
 mlflow==3.18.0
 pytest==9.2.0
 ruff==0.17.6
+# TensorRT measurement on this RTX 3070 (CUDA 13). Not the Orange Pi pin.
+tensorrt-cu13==10.16.1.11
+onnx==1.23.2

@@ -1,0 +1,62 @@
+{
+  "control": "experiments\\detection\\visdrone_yolo11n_imgsz960-2",
+  "experiment": "experiments\\detection\\visdrone_yolo11n_imgsz960_trt_fp16",
+  "differences": {
+    "m2_ap50_all": {
+      "mean": 0.0038708477448264143,
+      "low": -0.00115400139630485,
+      "high": 0.0088423757060626,
+      "verdict": "within noise"
+    },
+    "m2_ap_all": {
+      "mean": 0.004029810549967683,
+      "low": 0.0006118197732926135,
+      "high": 0.007327606397114978,
+      "verdict": "increase"
+    },
+    "m2_ap_coco_small": {
+      "mean": 0.008239580430625091,
+      "low": 0.003869742713928551,
+      "high": 0.012544016406442666,
+      "verdict": "increase"
+    },
+    "m2_ap_large": {
+      "mean": 0.022790124175092245,
+      "low": -0.014424762424498262,
+      "high": 0.08303376864505457,
+      "verdict": "within noise"
+    },
+    "m2_ap_medium": {
+      "mean": -0.0008090443719501648,
+      "low": -0.007673878602066164,
+      "high": 0.0056753419379263195,
+      "verdict": "within noise"
+    },
+    "m2_ap_small": {
+      "mean": 0.0105097598582844,
+      "low": 0.004554213555738067,
+      "high": 0.016627498543640026,
+      "verdict": "increase"
+    },
+    "m2_ap_tiny": {
+      "mean": 0.003163306429824966,
+      "low": -0.001138689362361332,
+      "high": 0.00696773304323095,
+      "verdict": "within noise"
+    },
+    "m2_ar_tiny": {
+      "mean": 0.0053046179017822775,
+      "low": -0.00535823655484514,
+      "high": 0.01566045021515994,
+      "verdict": "within noise"
+    },
+    "m3_ap_all": {
+      "mean": 0.41015906547933434,
+      "low": 0.17446740816862713,
+      "high": 0.6381455450640071,
+      "verdict": "increase"
+    }
+  },
+  "reading": "FP16 AP tiny contains zero. INT8 for this checkpoint is read.",
+  "reading_source": "docs/experiments/EXP-005-tensorrt.md section 5"
+}

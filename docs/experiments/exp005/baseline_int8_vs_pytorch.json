@@ -1,0 +1,62 @@
+{
+  "control": "experiments\\detection\\visdrone_yolo11n_baseline",
+  "experiment": "experiments\\detection\\visdrone_yolo11n_baseline_trt_int8",
+  "differences": {
+    "m2_ap50_all": {
+      "mean": -0.008118022772705309,
+      "low": -0.013290694026422717,
+      "high": -0.00313782410120894,
+      "verdict": "decrease"
+    },
+    "m2_ap_all": {
+      "mean": -0.005843385242977788,
+      "low": -0.009464991594970697,
+      "high": -0.0023246433913560144,
+      "verdict": "decrease"
+    },
+    "m2_ap_coco_small": {
+      "mean": -0.00433410177190186,
+      "low": -0.007734897542524888,
+      "high": -0.0009641075419131548,
+      "verdict": "decrease"
+    },
+    "m2_ap_large": {
+      "mean": -0.036188674545845116,
+      "low": -0.0841790491277782,
+      "high": 0.00022954205535978417,
+      "verdict": "within noise"
+    },
+    "m2_ap_medium": {
+      "mean": -0.00957529774660278,
+      "low": -0.016633995572200588,
+      "high": -0.0026231054314662175,
+      "verdict": "decrease"
+    },
+    "m2_ap_small": {
+      "mean": -0.005800914267457678,
+      "low": -0.010487825520329662,
+      "high": -0.0010916409828151102,
+      "verdict": "decrease"
+    },
+    "m2_ap_tiny": {
+      "mean": -0.0027509965526888317,
+      "low": -0.00723143360498902,
+      "high": 0.0010740805022383714,
+      "verdict": "within noise"
+    },
+    "m2_ar_tiny": {
+      "mean": 0.007533439683991458,
+      "low": -0.002653840545215629,
+      "high": 0.01862547645680422,
+      "verdict": "within noise"
+    },
+    "m3_ap_all": {
+      "mean": -0.5372058835506728,
+      "low": -0.7723070680176938,
+      "high": -0.3152213053701036,
+      "verdict": "decrease"
+    }
+  },
+  "reading": "AP tiny contains zero, so a tiny-object loss is not visible on this val sample. AP small and AP all lie below zero.",
+  "reading_source": "docs/experiments/EXP-005-tensorrt.md section 5"
+}

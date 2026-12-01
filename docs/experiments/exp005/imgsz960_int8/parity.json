@@ -1,0 +1,10 @@
+{
+  "m1": {
+    "detections": 1084775,
+    "mismatched_detections": 0,
+    "max_class_ap_diff": 0.0,
+    "map_diff": 0.0,
+    "map50_diff": 0.0
+  },
+  "gt_count_mismatched_images": 0
+}

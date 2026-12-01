@@ -6,7 +6,7 @@ Research stack for aerial object detection. Sprint 01 freezes a reproducible Vis
 
 **Control point.** `imgsz=640`. Run `visdrone_yolo11n_baseline` finished 100 epochs. `best.pt` is epoch 90: precision 0.455, recall 0.334, mAP50 0.329, mAP50-95 0.185. Curves, the class table, and the confusion matrix: [docs/baseline](docs/baseline/README.md). Two-epoch mAP50 of 0.187 was a plumbing check, not this score.
 
-**Audited evaluation.** The validation cap `max_det=902` truncated 445 of 548 images; uncut, mAP50-95 is 0.1850. Three separately verified metrics ([spec](docs/eval/metrics-spec.md), [parity](docs/baseline/evaluator_parity.md)): Ultralytics parity, COCO-style by object size (AP tiny 0.045, small 0.134, medium 0.280, large 0.449), and the official VisDrone toolkit (`AP_all` 18.76%). On the seed-42 VisDrone validation run, EXP-002 (`imgsz=960`) supports the pre-registered small-object hypothesis: paired AP tiny +0.0407 [0.0350, 0.0478], AP small +0.0713 [0.0637, 0.0789]. Table: [docs/experiments/comparison.md](docs/experiments/comparison.md).
+**Audited evaluation.** The validation cap `max_det=902` truncated 445 of 548 images; uncut, mAP50-95 is 0.1850. Three separately verified metrics ([spec](docs/eval/metrics-spec.md), [parity](docs/baseline/evaluator_parity.md)): Ultralytics parity, COCO-style by object size (AP tiny 0.045, small 0.134, medium 0.280, large 0.449), and the official VisDrone toolkit (`AP_all` 18.76%). On the seed-42 VisDrone validation run, EXP-002 (`imgsz=960`) supports the pre-registered small-object hypothesis: paired AP tiny +0.0407 [0.0350, 0.0478], AP small +0.0713 [0.0637, 0.0789]. Table: [docs/experiments/comparison.md](docs/experiments/comparison.md). The same weights through TensorRT FP16 and INT8: [docs/experiments/EXP-005-tensorrt.md](docs/experiments/EXP-005-tensorrt.md).
 
 ---
 
@@ -29,8 +29,10 @@ EDGE BRAIN изучает обнаружение объектов на кадр�
 1. Контрольная точка записана: конфиг, версии пакетов, `results.csv` и графики. Веса `best.pt` и `last.pt` лежат локально и в git не входят.
 2. Ошибки разобраны по confusion matrix, PR-кривым, кадрам validation и типам FP/FN. Отчёт: [docs/baseline](docs/baseline/README.md).
 3. Качество по tiny / small / medium / large посчитано собственным evaluator, сверенным с `pycocotools` и с официальным тулкитом VisDrone. Спецификация: [docs/eval/metrics-spec.md](docs/eval/metrics-spec.md).
-4. EXP-002 меняет один фактор: `imgsz=640` против `imgsz=960`. На прогоне seed 42 на validation VisDrone гипотеза поддержана: парный AP tiny +0.0407 [0.0350, 0.0478], AP small +0.0713 [0.0637, 0.0789]. Таблица: [docs/experiments/comparison.md](docs/experiments/comparison.md). Затем batch и аугментации.
+4. EXP-002 меняет один фактор: `imgsz=640` против `imgsz=960`. На прогоне seed 42 на validation VisDrone гипотеза поддержана: парный AP tiny +0.0407 [0.0350, 0.0478], AP small +0.0713 [0.0637, 0.0789]. Таблица: [docs/experiments/comparison.md](docs/experiments/comparison.md).
 5. После устойчивого детектора подключить ByteTrack и собирать временные последовательности координат. VisDrone2019-DET — отдельные кадры, для трекинга понадобится VisDrone2019-VID или MOT.
+
+EXP-005 гоняет те же веса seed 42 через TensorRT 10.16, без дообучения. На validation VisDrone FP16 не роняет AP tiny: при 640 интервал выше нуля, при 960 он содержит ноль. INT8 при 640 не показывает потери tiny, но AP small и AP all ниже нуля; при 960 AP tiny ниже нуля. Это замер выкладки, не утверждение «INT8 лучше». Скорость batch 1 на этой 3070, время stages: 159.2 и 163.3 FPS при 640, 119.5 и 135.9 FPS при 960, против 79.0 и 71.9 у PyTorch. Таблица: [docs/experiments/EXP-005-tensorrt.md](docs/experiments/EXP-005-tensorrt.md). Следующий пункт протокола — второй seed пары 640/960. Обучение не начато.
 
 Перенос на Orange Pi 5 Pro — отдельное окружение и отдельная задача. Тренировочный пин PyTorch туда не копируется.
 
@@ -249,8 +251,10 @@ Sequence from here:
 1. The control point is recorded: config, package versions, `results.csv`, and the figures. `best.pt` and `last.pt` stay on disk and are not in git.
 2. Errors are read from the confusion matrix, the PR curves, the validation frames, and FP/FN types. Report: [docs/baseline](docs/baseline/README.md).
 3. Quality by tiny / small / medium / large comes from this project's evaluator, checked against `pycocotools` and the official VisDrone toolkit. Spec: [docs/eval/metrics-spec.md](docs/eval/metrics-spec.md).
-4. EXP-002 changes one factor: `imgsz=640` against `imgsz=960`. On the seed-42 VisDrone validation run the hypothesis is supported: paired AP tiny +0.0407 [0.0350, 0.0478], AP small +0.0713 [0.0637, 0.0789]. Table: [docs/experiments/comparison.md](docs/experiments/comparison.md). Batch size and augmentation come after.
+4. EXP-002 changes one factor: `imgsz=640` against `imgsz=960`. On the seed-42 VisDrone validation run the hypothesis is supported: paired AP tiny +0.0407 [0.0350, 0.0478], AP small +0.0713 [0.0637, 0.0789]. Table: [docs/experiments/comparison.md](docs/experiments/comparison.md).
 5. Once the detector is stable, attach ByteTrack and start storing coordinate sequences. VisDrone2019-DET is still images; tracking needs VisDrone2019-VID or MOT.
+
+EXP-005 runs the same seed-42 weights through TensorRT 10.16, with no further training. On VisDrone validation, FP16 does not drop AP tiny: at 640 the interval lies above zero, and at 960 it contains zero. At 640, INT8 shows no tiny-object loss, while AP small and AP all lie below zero; at 960, AP tiny lies below zero. This is a deployment measurement, not a claim that INT8 is better. Batch-1 stages FPS on this 3070: 159.2 and 163.3 at 640, 119.5 and 135.9 at 960, against the PyTorch 79.0 and 71.9. Table: [docs/experiments/EXP-005-tensorrt.md](docs/experiments/EXP-005-tensorrt.md). The next protocol item is a second seed of the 640/960 pair. Training has not started.
 
 Orange Pi 5 Pro deployment is a separate environment and a separate task. The training PyTorch pin is not copied there.
 

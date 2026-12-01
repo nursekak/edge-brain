@@ -1,0 +1,62 @@
+{
+  "control": "experiments\\detection\\visdrone_yolo11n_imgsz960-2",
+  "experiment": "experiments\\detection\\visdrone_yolo11n_imgsz960_trt_int8",
+  "differences": {
+    "m2_ap50_all": {
+      "mean": -0.01006365212938856,
+      "low": -0.015125671357847488,
+      "high": -0.004957752539496363,
+      "verdict": "decrease"
+    },
+    "m2_ap_all": {
+      "mean": -0.007812011437207069,
+      "low": -0.011245718618129289,
+      "high": -0.004472820380483343,
+      "verdict": "decrease"
+    },
+    "m2_ap_coco_small": {
+      "mean": -0.0016407294316435896,
+      "low": -0.0059674781681069294,
+      "high": 0.0027786134944875916,
+      "verdict": "within noise"
+    },
+    "m2_ap_large": {
+      "mean": -0.0016770475026569372,
+      "low": -0.04712065490423099,
+      "high": 0.0712655445173322,
+      "verdict": "within noise"
+    },
+    "m2_ap_medium": {
+      "mean": -0.017643428956074722,
+      "low": -0.024462626848487476,
+      "high": -0.01121908735807303,
+      "verdict": "decrease"
+    },
+    "m2_ap_small": {
+      "mean": -0.0008481971800700947,
+      "low": -0.006776960855979796,
+      "high": 0.004920202513297751,
+      "verdict": "within noise"
+    },
+    "m2_ap_tiny": {
+      "mean": -0.005699370326008097,
+      "low": -0.011021447784221481,
+      "high": -0.0012454652114552037,
+      "verdict": "decrease"
+    },
+    "m2_ar_tiny": {
+      "mean": -0.013822723933999507,
+      "low": -0.02365266015329943,
+      "high": -0.004114429682244904,
+      "verdict": "decrease"
+    },
+    "m3_ap_all": {
+      "mean": -0.8572098306108911,
+      "low": -1.0997669081889652,
+      "high": -0.6180998076435421,
+      "verdict": "decrease"
+    }
+  },
+  "reading": "AP tiny lies below zero: on this val INT8 loses tiny objects. AP small contains zero. AP all lies below zero.",
+  "reading_source": "docs/experiments/EXP-005-tensorrt.md section 5"
+}
