@@ -325,6 +325,7 @@ def main() -> None:
         help="Load bootstrap_samples.npz instead of resampling.",
     )
     args = parser.parse_args()
+    args.run = args.run.resolve()
     if args.split == "test-dev" and not args.final_holdout:
         raise SystemExit(
             "test-dev is the held-out split; pass --final-holdout to evaluate it"

@@ -1,0 +1,61 @@
+{
+  "control": "experiments\\detection\\visdrone_yolo11n_baseline",
+  "experiment": "experiments\\detection\\visdrone_yolo11n_imgsz960-2",
+  "differences": {
+    "m2_ap50_all": {
+      "mean": 0.10324119763875139,
+      "low": 0.09524762136007409,
+      "high": 0.11133792162924701,
+      "verdict": "increase"
+    },
+    "m2_ap_all": {
+      "mean": 0.07060086033801112,
+      "low": 0.06542844451781145,
+      "high": 0.07613389212137492,
+      "verdict": "increase"
+    },
+    "m2_ap_coco_small": {
+      "mean": 0.05854717395424169,
+      "low": 0.053168106797897824,
+      "high": 0.06423530851347808,
+      "verdict": "increase"
+    },
+    "m2_ap_large": {
+      "mean": 0.05633918881026641,
+      "low": -0.01628177622314219,
+      "high": 0.1290209237319693,
+      "verdict": "within noise"
+    },
+    "m2_ap_medium": {
+      "mean": 0.09593305545595149,
+      "low": 0.08574325947485047,
+      "high": 0.10537282178857027,
+      "verdict": "increase"
+    },
+    "m2_ap_small": {
+      "mean": 0.07125712558113327,
+      "low": 0.0637443941865272,
+      "high": 0.07888458445453676,
+      "verdict": "increase"
+    },
+    "m2_ap_tiny": {
+      "mean": 0.04068995193550945,
+      "low": 0.035019929605111584,
+      "high": 0.04780503087683897,
+      "verdict": "increase"
+    },
+    "m2_ar_tiny": {
+      "mean": 0.10811858593666215,
+      "low": 0.09610661660772142,
+      "high": 0.12089822464760665,
+      "verdict": "increase"
+    },
+    "m3_ap_all": {
+      "mean": 7.294799365846194,
+      "low": 6.935464916912604,
+      "high": 7.657858768060379,
+      "verdict": "increase"
+    }
+  },
+  "decision": "hypothesis supported"
+}

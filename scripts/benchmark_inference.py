@@ -55,6 +55,7 @@ def main() -> None:
         "--out", type=Path, default=PROJECT_ROOT / "docs" / "experiments"
     )
     args = parser.parse_args()
+    args.weights = args.weights.resolve()
 
     images = sorted(str(p) for p in (PROCESSED_YOLO / "images" / "val").glob("*.jpg"))
     model = YOLO(str(args.weights))

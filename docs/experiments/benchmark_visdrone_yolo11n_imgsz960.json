@@ -1,0 +1,47 @@
+{
+  "name": "visdrone_yolo11n_imgsz960",
+  "weights": "experiments\\detection\\visdrone_yolo11n_imgsz960-2\\weights\\best.pt",
+  "gpu": "NVIDIA GeForce RTX 3070",
+  "torch": "2.14.1+cu130",
+  "settings": {
+    "imgsz": 960,
+    "quantize": 16,
+    "conf": 0.25,
+    "iou": 0.7,
+    "max_det": 300,
+    "batch": 1,
+    "warmup": 50,
+    "passes": 2
+  },
+  "images": 548,
+  "samples": 1096,
+  "preprocess_ms": {
+    "mean": 2.427839689829003,
+    "p50": 2.5313500009360723,
+    "p95": 3.591425002014148
+  },
+  "inference_ms": {
+    "mean": 9.767670529025876,
+    "p50": 9.297349999542348,
+    "p95": 12.547724998512422
+  },
+  "postprocess_ms": {
+    "mean": 1.7183658758429134,
+    "p50": 1.5599999969708733,
+    "p95": 2.3332000000664266
+  },
+  "stages_total_ms": {
+    "mean": 13.913876094697793,
+    "p50": 13.517450002836995,
+    "p95": 17.7952749945689
+  },
+  "wall_ms": {
+    "mean": 18.794051916063133,
+    "p50": 18.297949998668628,
+    "p95": 25.025074997756747
+  },
+  "fps_stages": 71.87069894787071,
+  "fps_wall": 53.20832380724178,
+  "peak_allocated_mib": 52.0068359375,
+  "peak_reserved_mib": 66.0
+}

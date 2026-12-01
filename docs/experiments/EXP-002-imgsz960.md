@@ -1,8 +1,8 @@
 # EXP-002: imgsz 960
 
-Протокол записан до полного прогона. Полный прогон на 100 эпох не запускался: он ждёт подтверждения.
+Протокол записан до полного прогона. Прогон seed 42 завершён: 99 эпох, early stopping. Решение по разделу 5 — гипотеза поддержана. Числа: [comparison.md](comparison.md), [EXP-002-result.json](EXP-002-result.json).
 
-The protocol was written before the full run. The 100-epoch run has not been started: it waits for approval.
+The protocol was written before the full run. The seed-42 run has finished: 99 epochs, early stopping. The section 5 decision is hypothesis supported. Numbers: [comparison.md](comparison.md), [EXP-002-result.json](EXP-002-result.json).
 
 ---
 
@@ -83,11 +83,11 @@ batch 4 при 960 помещается с запасом около 3.3 ГБ, �
 
 | Условие | Статус |
 |---|---|
-| Спецификация метрик проверена тобой | ждёт |
+| Спецификация метрик проверена тобой | построчно не разбиралась |
 | Аудит `max_det` и NMS baseline | готово, [../baseline/max_det_sensitivity.csv](../baseline/max_det_sensitivity.csv) |
 | Сверка M1 и M2 | пройдена, [../baseline/evaluator_parity.md](../baseline/evaluator_parity.md) |
 | Smoke 960 при batch 4 | пройден |
-| Подтверждение запуска | ждёт |
+| Подтверждение запуска | да, прогон выполнен |
 
 Команда:
 
@@ -95,6 +95,27 @@ batch 4 при 960 помещается с запасом около 3.3 ГБ, �
 . .\scripts\use_d_drive_cache.ps1
 .\.venv\Scripts\python.exe scripts\train_baseline.py --config configs\train\exp002_imgsz960.yaml
 ```
+
+### 9. Результат прогона seed 42
+
+Каталог: `experiments/detection/visdrone_yolo11n_imgsz960-2`. Суффикс `-2` появился потому, что каталог без него уже занимал файл опроса VRAM, а `exist_ok` выключен. Факторы те же, что в разделе 2.
+
+- В `results.csv` 99 эпох. Лучшая по mAP50-95 — 79 (0.25452 в логе обучения, при `max_det=902`). Patience 20 остановил прогон до эпохи 100.
+- Время тренера: 12587 с. Пик `nvidia-smi`: 6755 МиБ из 8192, опрос раз в 30 с, вместе с рабочим столом. Пик загрузки GPU: 80%.
+- Аудит на 960 ([exp002/max_det_sensitivity.csv](exp002/max_det_sensitivity.csv)): кандидатов до NMS до 10690, в NMS вошли все, предупреждений по лимиту времени нет, `end2end` выключен. При `max_det=902` кадр режется на 431 изображении из 548 (mAP50-95 0.2542). Необрезанная выгрузка — `max_det=30000`: максимум 7063 бокса на кадр, `images_at_cap` = 0, mAP50-95 0.2552. Сравнение использует её.
+- Сверка выгрузки 960: M1 совпала с валидатором (0 расхождений), M2 с `pycocotools` на всех 548 кадрах (разница 0), M3 с тулкитом под Octave на 50 кадрах (максимальная разница 4.6e-14).
+
+Сработало правило 4. На прогоне seed 42 на validation VisDrone:
+
+- AP tiny: +0.0407 [0.0350, 0.0478]
+- AP small: +0.0713 [0.0637, 0.0789]
+- AP all: +0.0706 [0.0654, 0.0761]
+
+AP large в пределах шума: +0.0563 [−0.0163, 0.1290]. В правило он не входил.
+
+Цена на этой машине: инференс batch 1, fp16 — 71.9 FPS по стадиям против 79.0 у 640, p95 стадий 17.8 мс против 14.5. Память обучения 6755 МиБ против 3478.
+
+Один seed. Bootstrap измеряет разброс выборки val, не разброс обучения. Второй seed не запускался.
 
 ---
 
@@ -175,11 +196,11 @@ Batch 4 at 960 fits with about 3.3 GB to spare, so the protocol stands. Full-run
 
 | Condition | Status |
 |---|---|
-| Metric spec reviewed by you | pending |
+| Metric spec reviewed by you | not reviewed line by line |
 | Baseline `max_det` and NMS audit | done, [../baseline/max_det_sensitivity.csv](../baseline/max_det_sensitivity.csv) |
 | M1 and M2 parity | passed, [../baseline/evaluator_parity.md](../baseline/evaluator_parity.md) |
 | Smoke at 960, batch 4 | passed |
-| Approval to launch | pending |
+| Approval to launch | yes, the run finished |
 
 Command:
 
@@ -187,3 +208,24 @@ Command:
 . .\scripts\use_d_drive_cache.ps1
 .\.venv\Scripts\python.exe scripts\train_baseline.py --config configs\train\exp002_imgsz960.yaml
 ```
+
+### 9. Seed-42 run result
+
+Directory: `experiments/detection/visdrone_yolo11n_imgsz960-2`. The `-2` suffix appeared because the unsuffixed directory already held the VRAM poll file and `exist_ok` is off. The factors are those in section 2.
+
+- `results.csv` has 99 epochs. The best by mAP50-95 is epoch 79 (0.25452 in the training log, at `max_det=902`). Patience 20 stopped the run before epoch 100.
+- Trainer time: 12587 s. `nvidia-smi` peak: 6755 MiB of 8192, polled every 30 s, desktop included. Peak GPU utilization: 80%.
+- Audit at 960 ([exp002/max_det_sensitivity.csv](exp002/max_det_sensitivity.csv)): up to 10690 candidates before NMS, all of them entered NMS, no time-limit warnings, `end2end` is off. At `max_det=902` the capture is cut on 431 of 548 images (mAP50-95 0.2542). The uncut capture is `max_det=30000`: at most 7063 boxes per image, `images_at_cap` = 0, mAP50-95 0.2552. The comparison uses that capture.
+- Parity on the 960 capture: M1 matches the validator (0 mismatches), M2 matches `pycocotools` on all 548 images (difference 0), M3 matches the toolkit under Octave on 50 images (maximum difference 4.6e-14).
+
+Rule 4 fired. On the seed-42 run on VisDrone validation:
+
+- AP tiny: +0.0407 [0.0350, 0.0478]
+- AP small: +0.0713 [0.0637, 0.0789]
+- AP all: +0.0706 [0.0654, 0.0761]
+
+AP large is within noise: +0.0563 [−0.0163, 0.1290]. It was not part of the rule.
+
+Cost on this machine: batch-1 fp16 inference is 71.9 FPS by stages against 79.0 at 640, and the stage p95 is 17.8 ms against 14.5. Training memory is 6755 MiB against 3478.
+
+One seed. The bootstrap measures validation sampling spread, not training spread. A second seed was not started.

@@ -50,6 +50,24 @@ def sha256(path: Path) -> str:
     return hashlib.sha256(path.read_bytes()).hexdigest()
 
 
+def results_csv_best(run: Path) -> dict:
+    """Best epoch of this run by mAP50-95, read from its own results.csv."""
+    with (run / "results.csv").open(encoding="utf-8", newline="") as handle:
+        rows = list(csv.DictReader(handle))
+    best = max(rows, key=lambda row: float(row["metrics/mAP50-95(B)"]))
+    last = rows[-1]
+    return {
+        "epochs_logged": len(rows),
+        "last_epoch": int(float(last["epoch"])),
+        "last_time_s": float(last["time"]),
+        "best_epoch": int(float(best["epoch"])),
+        "precision": float(best["metrics/precision(B)"]),
+        "recall": float(best["metrics/recall(B)"]),
+        "mAP50": float(best["metrics/mAP50(B)"]),
+        "mAP50_95": float(best["metrics/mAP50-95(B)"]),
+    }
+
+
 def summarize(requested: int, validator, stats: dict, warnings: int) -> dict:
     images = validator.images
     n_pred = np.array([record["n_pred"] for record in images])
@@ -86,7 +104,7 @@ def main() -> None:
     parser.add_argument("--canonical-max-det", type=int, default=CANONICAL_MAX_DET)
     args = parser.parse_args()
 
-    weights = args.run / "weights" / "best.pt"
+    weights = (args.run / "weights" / "best.pt").resolve()
     data_yaml = resolved_data_yaml()
     work = args.run / "eval"
     rows = []
@@ -173,12 +191,7 @@ def main() -> None:
         "trainer_style": {
             name: trainer_stats[key] for name, key in METRIC_KEYS.items()
         },
-        "results_csv_epoch_90": {
-            "precision": 0.45512,
-            "recall": 0.33424,
-            "mAP50": 0.32868,
-            "mAP50_95": 0.18466,
-        },
+        "results_csv_best": results_csv_best(args.run),
     }
     (args.out / "max_det_audit.json").write_text(
         json.dumps(facts, indent=2), encoding="utf-8"
