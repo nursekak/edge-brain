@@ -195,6 +195,6 @@ Speed is a separate measurement, batch 1, square imgsz, the same predict setting
 
 ### 9. Следующий пункт / Next item
 
-На момент записи этого файла второй seed не запускался. Сейчас он идёт: [EXP-006-second-seed.md](EXP-006-second-seed.md), старт 2026-12-01, чтения ещё нет. Аугментация `scale` — следующий новый фактор после этого решения, не вместо него. ByteTrack и Orange Pi остаются вне блока.
+На момент записи этого файла второй seed не запускался. Он прочитан в [EXP-006-second-seed.md](EXP-006-second-seed.md): пункт 4 повторился. Аугментация `scale` — следующий новый фактор после этого решения, не вместо него. ByteTrack и Orange Pi остаются вне блока.
 
-When this file was written, the second seed had not been started. It is running now: [EXP-006-second-seed.md](EXP-006-second-seed.md), started 2026-12-01, with no reading yet. The `scale` augmentation is the next new factor after that decision, not a substitute for it. ByteTrack and the Orange Pi stay outside this block.
+When this file was written, the second seed had not been started. It is read in [EXP-006-second-seed.md](EXP-006-second-seed.md): rule 4 repeated. The `scale` augmentation is the next new factor after that decision, not a substitute for it. ByteTrack and the Orange Pi stay outside this block.

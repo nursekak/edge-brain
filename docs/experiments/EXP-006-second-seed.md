@@ -1,8 +1,8 @@
 # EXP-006: второй seed пары 640/960
 
-Протокол записан до обучения. Прогон 640 начат 2026-12-01 в 16:44 (+03). Прогон 960 после него не стартует: конфиг отложен. Чтения ещё нет. Таблица seed 42 в [comparison.md](comparison.md) этим файлом не переписывается. Номер EXP-003 сюда не переносится: в [../analysis/input-geometry.md](../analysis/input-geometry.md) он уже занят разрешением 1280.
+Протокол записан до обучения. Оба прогона закончены. На seed 20261202 сработал пункт 4, чтение в разделе 8. Таблица seed 42 в [comparison.md](comparison.md) этим файлом не переписывается. Номер EXP-003 сюда не переносится: в [../analysis/input-geometry.md](../analysis/input-geometry.md) он уже занят разрешением 1280.
 
-The protocol is written before training. The 640 run started on 2026-12-01 at 16:44 (+03). The 960 run does not start after it: its config is held aside. There is no reading yet. This file does not rewrite the seed-42 table in [comparison.md](comparison.md). The number EXP-003 is not reused: [../analysis/input-geometry.md](../analysis/input-geometry.md) already uses it for resolution 1280.
+The protocol is written before training. Both runs are finished. Rule 4 fired on seed 20261202; the reading is in section 8. This file does not rewrite the seed-42 table in [comparison.md](comparison.md). The number EXP-003 is not reused: [../analysis/input-geometry.md](../analysis/input-geometry.md) already uses it for resolution 1280.
 
 ---
 
@@ -25,7 +25,7 @@ Bootstrap seed 42 измеряет разброс 548 кадров val. Этот
 
 Имена каталогов: `visdrone_yolo11n_baseline_seed20261202` и `visdrone_yolo11n_imgsz960_seed20261202`. Опрос VRAM пишется рядом с каталогом, не внутрь него. Иначе Ultralytics снова сдвинет имя, как было с `imgsz960-2`.
 
-Прогон 960 из этого списка 2026-12-01 не запускается. Конфиг лежит как `configs/train/exp006_imgsz960_seed20261202.yaml.held`.
+Оба прогона выполнены. Конфиги: `configs/train/exp006_baseline_seed20261202.yaml` и `configs/train/exp006_imgsz960_seed20261202.yaml`.
 
 ### 3. Что не меняется
 
@@ -73,7 +73,21 @@ YOLO11n с весов COCO, AdamW, `lr0=0.001`, `weight_decay=0.0005`, AMP, batc
 
 ### 8. Результат
 
-Обучение 640 идёт. Старт 2026-12-01 в 16:44 (+03), каталог `experiments/detection/visdrone_yolo11n_baseline_seed20261202`, без суффикса. Опрос VRAM лежит рядом: `experiments/detection/vram_samples_baseline_seed20261202.csv`. Прогон 960 не стартует следом: `configs/train/exp006_imgsz960_seed20261202.yaml` переименован в `exp006_imgsz960_seed20261202.yaml.held`. Пара для правила ещё не собрана, правило не читалось.
+Оба каталога без суффикса. 640: 100 эпох, 11134.5 с, в логе тренера лучшая эпоха 86 (mAP50-95 0.18455 при `max_det=902`), пик `nvidia-smi` 3103 МиБ. 960: 100 эпох, 13332.5 с, лучшая эпоха лога 90 (0.2541 при `max_det=902`), пик 5902 МиБ. Это цифры тренера, не чтение.
+
+Необрезанные выгрузки: при 640 `max_det=10000`, `images_at_cap=0`, максимум 5319 боксов; при 960 `max_det=30000`, `images_at_cap=0`, максимум 6484. Предупреждений NMS по времени нет. M1 совпала с валидатором (0 расхождений) на обеих выгрузках. M2 совпала с `pycocotools` на всех 548 кадрах. M3 совпала с тулкитом под Octave на 50 кадрах (максимальная разница 4.3e-14).
+
+Сработал пункт 4. На прогоне seed 20261202 на validation VisDrone, разница «960 − 640»:
+
+- AP tiny: +0.0370 [0.0298, 0.0438]
+- AP small: +0.0761 [0.0677, 0.0842]
+- AP all: +0.0702 [0.0653, 0.0749]
+
+AP large в правило не входил: +0.0656 [0.0071, 0.1392]. Пункт 4 здесь повторился, поэтому фраза раздела 5 распространяется на два seed validation. Интервалы seed 42 не заменяются. Таблица [comparison.md](comparison.md) не переписывается.
+
+Диагностика «seed 20261202 − seed 42» по AP tiny, тем же bootstrap, без `--rules`: при 640 +0.0003 [−0.0023, 0.0032], при 960 −0.0034 [−0.0090, 0.0012]. Оба интервала содержат 0. Это не заменяет парную разницу внутри нового seed.
+
+Отчёты: [exp006](exp006). Следующий прогон по разделу 7 — `scale` 0.5 → 0.0 при imgsz 960 против `visdrone_yolo11n_imgsz960-2`.
 
 ---
 
@@ -96,7 +110,7 @@ The pair is repeated whole:
 
 Run directory names: `visdrone_yolo11n_baseline_seed20261202` and `visdrone_yolo11n_imgsz960_seed20261202`. The VRAM log is written beside the run directory, not inside it. Otherwise Ultralytics shifts the name again, as it did for `imgsz960-2`.
 
-The 960 run in this list does not start on 2026-12-01. Its config is `configs/train/exp006_imgsz960_seed20261202.yaml.held`.
+Both runs are done. The configs are `configs/train/exp006_baseline_seed20261202.yaml` and `configs/train/exp006_imgsz960_seed20261202.yaml`.
 
 ### 3. What does not change
 
@@ -144,4 +158,18 @@ The imgsz branch is fixed here, before the EXP-006 numbers exist:
 
 ### 8. Result
 
-The 640 training is in progress. It started on 2026-12-01 at 16:44 (+03), directory `experiments/detection/visdrone_yolo11n_baseline_seed20261202`, no suffix. The VRAM poll sits beside that directory: `experiments/detection/vram_samples_baseline_seed20261202.csv`. The 960 run does not follow: `configs/train/exp006_imgsz960_seed20261202.yaml` was renamed to `exp006_imgsz960_seed20261202.yaml.held`. The pair the rule needs is not complete, and the rule has not been read.
+Both directories have no suffix. At 640: 100 epochs, 11134.5 s, trainer-log best epoch 86 (mAP50-95 0.18455 at `max_det=902`), `nvidia-smi` peak 3103 MiB. At 960: 100 epochs, 13332.5 s, trainer-log best epoch 90 (0.2541 at `max_det=902`), peak 5902 MiB. Those are trainer figures, not the reading.
+
+The captures are uncut: at 640 `max_det=10000`, `images_at_cap=0`, at most 5319 boxes; at 960 `max_det=30000`, `images_at_cap=0`, at most 6484. There are no NMS time-limit warnings. M1 matches the validator (0 mismatches) on both captures. M2 matches `pycocotools` on all 548 images. M3 matches the toolkit under Octave on 50 images (maximum difference 4.3e-14).
+
+Rule 4 fired. On the seed-20261202 run on VisDrone validation, difference "960 − 640":
+
+- AP tiny: +0.0370 [0.0298, 0.0438]
+- AP small: +0.0761 [0.0677, 0.0842]
+- AP all: +0.0702 [0.0653, 0.0749]
+
+AP large is not part of the rule: +0.0656 [0.0071, 0.1392]. Rule 4 repeated here, so the section 5 statement now covers two validation seeds. The seed-42 intervals are not replaced. [comparison.md](comparison.md) is not rewritten.
+
+The diagnostic "seed 20261202 − seed 42" on AP tiny, same bootstrap, without `--rules`: at 640 +0.0003 [−0.0023, 0.0032], at 960 −0.0034 [−0.0090, 0.0012]. Both intervals contain 0. This does not replace the paired difference inside the new seed.
+
+Reports: [exp006](exp006). The next run under section 7 is `scale` 0.5 → 0.0 at imgsz 960 against `visdrone_yolo11n_imgsz960-2`.

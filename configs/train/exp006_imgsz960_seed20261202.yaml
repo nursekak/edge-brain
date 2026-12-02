@@ -3,8 +3,7 @@ experiment:
   seed: 20261202
 
 # EXP-006. Same factor as exp006_baseline_seed20261202.yaml, at imgsz 960.
-# Held 2026-12-01: do not start this after the 640 run.
-# Rules: docs/experiments/EXP-006-second-seed.md.
+# Launched after the finished 640 run. Rules: docs/experiments/EXP-006-second-seed.md.
 model:
   architecture: yolo11n.pt
   pretrained: true
