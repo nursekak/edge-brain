@@ -48,3 +48,4 @@ def test_scale_is_forwarded_only_when_the_yaml_sets_it() -> None:
     assert module.extra_train_args({}) == {}
     assert module.extra_train_args({"epochs": 100}) == {}
     assert module.extra_train_args({"scale": 0.0}) == {"scale": 0.0}
+    assert module.extra_train_args({"mosaic": 0.0}) == {"mosaic": 0.0}

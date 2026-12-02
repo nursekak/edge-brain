@@ -72,12 +72,14 @@ def parse_args() -> argparse.Namespace:
 def extra_train_args(training: dict) -> dict:
     """Forward a factor only when the YAML sets it.
 
-    Missing keys stay at the Ultralytics default. EXP-006 and earlier runs
-    do not set ``scale``, so they keep 0.5.
+    Missing keys stay at the Ultralytics default. Runs that do not set
+    ``scale`` keep 0.5. Runs that do not set ``mosaic`` keep 1.0.
     """
     extra = {}
     if "scale" in training:
         extra["scale"] = training["scale"]
+    if "mosaic" in training:
+        extra["mosaic"] = training["mosaic"]
     return extra
 
 

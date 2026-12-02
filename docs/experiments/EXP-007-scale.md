@@ -50,7 +50,17 @@ AP large в правило не входит.
 
 ### 6. Результат
 
-Обучение не начато.
+Каталог `experiments/detection/visdrone_yolo11n_scale0_imgsz960`, без суффикса. В `results.csv` 95 эпох: patience остановил прогон, лучшая по логу тренера — 75 (mAP50-95 0.24654 при `max_det=902`). Время тренера 12395.1 с. Пик `nvidia-smi` 5728 МиБ из 8192. Это цифра тренера, не чтение.
+
+Выгрузка необрезана: `max_det=30000`, `images_at_cap=0`, максимум 6426 боксов, кандидатов до NMS до 9809, предупреждений по времени нет. M1 совпала с валидатором (0 расхождений). M2 совпала с `pycocotools` на всех 548 кадрах. M3 совпала с тулкитом под Octave на 50 кадрах (максимальная разница 4.3e-14).
+
+Сработал пункт 1. На этом прогоне при imgsz 960, разница «scale 0 − scale 0.5»:
+
+- AP tiny: −0.0097 [−0.0155, −0.0050]
+- AP small: −0.0043 [−0.0100, 0.0017]
+- AP all: −0.0080 [−0.0115, −0.0046]
+
+AP small в правило не вошёл: интервал содержит 0. AP large тоже не входил: −0.0537 [−0.1204, −0.0048]. Выключение `scale` на этом imgsz стоит tiny-объектов. Это не переносится на 640. Отчёт: [exp007](exp007).
 
 ---
 
@@ -98,4 +108,14 @@ AP large is not part of the rule.
 
 ### 6. Result
 
-Training has not started.
+Directory `experiments/detection/visdrone_yolo11n_scale0_imgsz960`, no suffix. `results.csv` has 95 epochs: patience stopped the run, and the trainer log's best epoch is 75 (mAP50-95 0.24654 at `max_det=902`). Trainer time is 12395.1 s. The `nvidia-smi` peak is 5728 MiB of 8192. That is the trainer's figure, not the reading.
+
+The capture is uncut: `max_det=30000`, `images_at_cap=0`, at most 6426 boxes, up to 9809 candidates before NMS, no time-limit warnings. M1 matches the validator (0 mismatches). M2 matches `pycocotools` on all 548 images. M3 matches the toolkit under Octave on 50 images (maximum difference 4.3e-14).
+
+Rule 1 fired. On this run at imgsz 960, difference "scale 0 − scale 0.5":
+
+- AP tiny: −0.0097 [−0.0155, −0.0050]
+- AP small: −0.0043 [−0.0100, 0.0017]
+- AP all: −0.0080 [−0.0115, −0.0046]
+
+AP small did not enter the rule: the interval contains 0. AP large is not part of the rule either: −0.0537 [−0.1204, −0.0048]. Turning `scale` off costs tiny objects at this imgsz. This is not transferred to 640. Report: [exp007](exp007).

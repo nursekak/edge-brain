@@ -12,7 +12,7 @@ The order of blocks. Code directories appear with the implementation, not with t
 
 | Блок | Состояние | Что закрывает блок |
 |---|---|---|
-| Detection: EXP-006, затем ветка `scale` | Пункт 4 повторился, протокол scale записан, обучение не начато | Повтор или неповтор правила EXP-002 на втором seed и один прогон `scale` |
+| Detection: EXP-006, затем ветка `scale` | EXP-007 прочитан: пункт 1 при 960. EXP-008 записан, mosaic не запущен | Повтор или неповтор правила EXP-002 на втором seed и один прогон `scale` |
 | Tracking baseline | Не начат | ByteTrack на видео с ID, экспорт истории, HOTA и IDF1. VisDrone2019-DET для этого не используется |
 | Геометрия и движение | Не начат | Гомография на контрольных точках, Kalman, скорость по метке времени. км/ч только при калибровке |
 | Датасет прогноза | Не начат | Окна истории и будущего из одного источника, разбиение по целым записям. Лицензия проверяется до загрузки |
@@ -31,7 +31,7 @@ One block changes one factor. Numeric targets are set after a baseline and befor
 
 | Block | State | What closes the block |
 |---|---|---|
-| Detection: EXP-006, then the `scale` branch | Rule 4 repeated; the scale protocol is written, training not started | Whether the EXP-002 rule repeats on the second seed, and one `scale` run |
+| Detection: EXP-006, then the `scale` branch | EXP-007 is read: rule 1 at 960. EXP-008 is written, mosaic is not started | Whether the EXP-002 rule repeats on the second seed, and one `scale` run |
 | Tracking baseline | Not started | ByteTrack on video with IDs, an exported history, HOTA and IDF1. VisDrone2019-DET is not used for this |
 | Geometry and motion | Not started | Homography on control points, Kalman, speed from the frame timestamp. km/h only with a calibration |
 | Forecast dataset | Not started | History and future windows from one source, split by whole recordings. The license is checked before download |
