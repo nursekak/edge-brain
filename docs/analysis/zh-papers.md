@@ -21,7 +21,7 @@ RFLA (Ухань, arXiv:2208.08738) тоже меняет назначение, 
 
 Не следующий однофакторный прогон: SR-TOD (Тяньцзинь, arXiv:2405.11276) добавляет голову реконструкции. YOLC (Бэйхан, arXiv:2404.06180) меняет backbone, голову и тестовые кропы. ESOD (Чжэцзян и Alibaba, arXiv:2407.16424) режет кадр и считает голову только по оставшимся центрам.
 
-Кандидат, который можно записать следующим протоколом детекции: один фактор NWD. Обучение не начато.
+Кандидат был записан протоколом EXP-009. На прогоне imgsz 960 при \(C = 12.7\) сработал пункт 1: замена CIoU на NWD стоит tiny-объектов.
 
 ### Прогноз траекторий
 
@@ -46,7 +46,7 @@ RFLA (Wuhan, arXiv:2208.08738) also changes assignment, and it is tied to the re
 
 Not a next one-factor run: SR-TOD (Tianjin, arXiv:2405.11276) adds a reconstruction head. YOLC (Beihang, arXiv:2404.06180) changes the backbone, the head, and test-time crops. ESOD (Zhejiang and Alibaba, arXiv:2407.16424) cuts the frame and runs the head only on the centers that remain.
 
-The candidate that can be written as the next detection protocol is one NWD factor. Training has not started.
+That candidate was registered as EXP-009. On the imgsz-960 run at \(C = 12.7\), rule 1 fired: replacing CIoU with NWD costs tiny objects.
 
 ### Trajectory forecasting
 

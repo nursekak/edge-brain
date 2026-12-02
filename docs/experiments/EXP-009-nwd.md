@@ -1,8 +1,8 @@
 # EXP-009: CIoU → NWD при imgsz 960
 
-Протокол записан до обучения. Прогон не начат.
+Протокол записан до обучения. Прогон закончен. Сработал пункт 1, чтение в разделе 7.
 
-The protocol is written before training. The run has not started.
+The protocol is written before training. The run is finished. Rule 1 fired; the reading is in section 7.
 
 ---
 
@@ -67,7 +67,17 @@ AP large в правило не входит. Результат не перен
 
 ### 7. Результат
 
-Обучение не начато.
+Каталог `experiments/detection/visdrone_yolo11n_nwd_imgsz960`, без суффикса. В `args.yaml`: `nwd: true`, `nwd_constant: 12.7`, mosaic 1.0, scale 0.5, imgsz 960, seed 42. 100 эпох, время тренера 14571.5 с. В логе тренера лучшая эпоха 86 (mAP50-95 0.24921 при `max_det=902`). Пик `nvidia-smi` 7007 МиБ из 8192. Это цифра тренера, не чтение.
+
+Выгрузка необрезана: `max_det=30000`, `images_at_cap=0`, максимум 6575 боксов, кандидатов до NMS до 9463, предупреждений по времени нет. M1 совпала с валидатором (0 расхождений). M2 совпала с `pycocotools` на всех 548 кадрах. M3 совпала с тулкитом под Octave на 50 кадрах (максимальная разница 6.0e-14).
+
+Сработал пункт 1. На этом прогоне при imgsz 960, разница «NWD − CIoU»:
+
+- AP tiny: −0.0121 [−0.0168, −0.0080]
+- AP small: −0.0081 [−0.0136, −0.0022]
+- AP all: −0.0052 [−0.0087, −0.0017]
+
+Замена CIoU на NWD при \(C = 12.7\) на этом imgsz стоит tiny-объектов. AP small и AP all тоже ниже нуля; в правило они входят только как контрольная величина для пунктов 3–5, которые не достигнуты. Результат не переносится на 640. Таблица [comparison.md](comparison.md) не переписывается. Отчёт: [exp009](exp009).
 
 ---
 
@@ -132,4 +142,14 @@ AP large is not part of the rule. The result is not transferred to the other img
 
 ### 7. Result
 
-Training has not started.
+Directory `experiments/detection/visdrone_yolo11n_nwd_imgsz960`, no suffix. `args.yaml` has `nwd: true`, `nwd_constant: 12.7`, mosaic 1.0, scale 0.5, imgsz 960, seed 42. 100 epochs, trainer time 14571.5 s. The trainer log's best epoch is 86 (mAP50-95 0.24921 at `max_det=902`). The `nvidia-smi` peak is 7007 MiB of 8192. That is the trainer's figure, not the reading.
+
+The capture is uncut: `max_det=30000`, `images_at_cap=0`, at most 6575 boxes, up to 9463 candidates before NMS, no time-limit warnings. M1 matches the validator (0 mismatches). M2 matches `pycocotools` on all 548 images. M3 matches the toolkit under Octave on 50 images (maximum difference 6.0e-14).
+
+Rule 1 fired. On this run at imgsz 960, difference "NWD − CIoU":
+
+- AP tiny: −0.0121 [−0.0168, −0.0080]
+- AP small: −0.0081 [−0.0136, −0.0022]
+- AP all: −0.0052 [−0.0087, −0.0017]
+
+Replacing CIoU with NWD at \(C = 12.7\) costs tiny objects at this imgsz. AP small and AP all also lie below zero; they enter the rule only as the control for items 3–5, which were not reached. The result is not transferred to 640. [comparison.md](comparison.md) is not rewritten. Report: [exp009](exp009).

@@ -1,0 +1,60 @@
+{
+  "control": "experiments\\detection\\visdrone_yolo11n_imgsz960-2",
+  "experiment": "experiments\\detection\\visdrone_yolo11n_nwd_imgsz960",
+  "differences": {
+    "m2_ap50_all": {
+      "mean": -0.002514585220840174,
+      "low": -0.007442086385629239,
+      "high": 0.0025132183556095967,
+      "verdict": "within noise"
+    },
+    "m2_ap_all": {
+      "mean": -0.0051987231718260375,
+      "low": -0.008667124538844731,
+      "high": -0.0016890569740358756,
+      "verdict": "decrease"
+    },
+    "m2_ap_coco_small": {
+      "mean": -0.008864187323399744,
+      "low": -0.013036392493337073,
+      "high": -0.004769116455757896,
+      "verdict": "decrease"
+    },
+    "m2_ap_large": {
+      "mean": -0.017081815178597665,
+      "low": -0.07775579364715995,
+      "high": 0.024150342507953934,
+      "verdict": "within noise"
+    },
+    "m2_ap_medium": {
+      "mean": -0.004599526837981293,
+      "low": -0.011204997803090805,
+      "high": 0.002132424849037912,
+      "verdict": "within noise"
+    },
+    "m2_ap_small": {
+      "mean": -0.008072406860500612,
+      "low": -0.013647104303215689,
+      "high": -0.0021840240039774678,
+      "verdict": "decrease"
+    },
+    "m2_ap_tiny": {
+      "mean": -0.012147871240075462,
+      "low": -0.016846386479053926,
+      "high": -0.008035381579150631,
+      "verdict": "decrease"
+    },
+    "m2_ar_tiny": {
+      "mean": -0.026672015679066612,
+      "low": -0.03704404434569084,
+      "high": -0.01566476923342048,
+      "verdict": "decrease"
+    },
+    "m3_ap_all": {
+      "mean": -0.7471874843912868,
+      "low": -0.9854239889639665,
+      "high": -0.4991094195593373,
+      "verdict": "decrease"
+    }
+  }
+}
