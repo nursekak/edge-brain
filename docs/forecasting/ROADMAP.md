@@ -13,7 +13,7 @@ The order of blocks. Code directories appear with the implementation, not with t
 | Блок | Состояние | Что закрывает блок |
 |---|---|---|
 | Detection: EXP-006, затем ветка `scale` | EXP-007, EXP-008 и EXP-009 прочитаны при 960. У NWD сработал пункт 1 | Повтор или неповтор правила EXP-002 на втором seed и один прогон `scale` |
-| Tracking baseline | Не начат | ByteTrack на видео с ID, экспорт истории, HOTA и IDF1. VisDrone2019-DET для этого не используется |
+| Tracking baseline | Прочитан на VisDrone2019-VID-val: HOTA 0.2062, IDF1 0.4514, MOTA 0.2161 | ByteTrack на видео с ID, экспорт истории, HOTA и IDF1. VisDrone2019-DET для этого не используется |
 | Геометрия и движение | Не начат | Гомография на контрольных точках, Kalman, скорость по метке времени. км/ч только при калибровке |
 | Датасет прогноза | Не начат | Окна истории и будущего из одного источника, разбиение по целым записям. Лицензия проверяется до загрузки |
 | Математический прогноз | Не начат | Constant Velocity и Constant Acceleration, ADE и FDE на 1, 2 и 3 с, на отложенных записях |
@@ -32,7 +32,7 @@ One block changes one factor. Numeric targets are set after a baseline and befor
 | Block | State | What closes the block |
 |---|---|---|
 | Detection: EXP-006, then the `scale` branch | EXP-007, EXP-008, and EXP-009 are read at 960. NWD fired rule 1 | Whether the EXP-002 rule repeats on the second seed, and one `scale` run |
-| Tracking baseline | Not started | ByteTrack on video with IDs, an exported history, HOTA and IDF1. VisDrone2019-DET is not used for this |
+| Tracking baseline | Read on VisDrone2019-VID-val: HOTA 0.2062, IDF1 0.4514, MOTA 0.2161 | ByteTrack on video with IDs, an exported history, HOTA and IDF1. VisDrone2019-DET is not used for this |
 | Geometry and motion | Not started | Homography on control points, Kalman, speed from the frame timestamp. km/h only with a calibration |
 | Forecast dataset | Not started | History and future windows from one source, split by whole recordings. The license is checked before download |
 | Mathematical forecast | Not started | Constant Velocity and Constant Acceleration, ADE and FDE at 1, 2, and 3 s, on held-out recordings |
