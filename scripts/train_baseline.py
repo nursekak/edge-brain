@@ -69,6 +69,18 @@ def parse_args() -> argparse.Namespace:
     return parser.parse_args()
 
 
+def extra_train_args(training: dict) -> dict:
+    """Forward a factor only when the YAML sets it.
+
+    Missing keys stay at the Ultralytics default. EXP-006 and earlier runs
+    do not set ``scale``, so they keep 0.5.
+    """
+    extra = {}
+    if "scale" in training:
+        extra["scale"] = training["scale"]
+    return extra
+
+
 def main() -> None:
     args = parse_args()
     config_path = args.config
@@ -109,6 +121,7 @@ def main() -> None:
         save_period=config["output"]["save_period"],
         plots=True,
         exist_ok=False,
+        **extra_train_args(config["training"]),
     )
     print("Training completed!")
     print(results)

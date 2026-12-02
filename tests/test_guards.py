@@ -1,5 +1,6 @@
 """Guards that keep a later run from damaging the published control."""
 
+import importlib.util
 from pathlib import Path
 
 import pytest
@@ -36,3 +37,14 @@ def test_preserve_train_label_cache_removes_a_cache_it_created(tmp_path: Path) -
         cache.parent.mkdir(parents=True)
         cache.write_bytes(b"only-400")
     assert not cache.exists()
+
+
+def test_scale_is_forwarded_only_when_the_yaml_sets_it() -> None:
+    path = Path("scripts/train_baseline.py")
+    spec = importlib.util.spec_from_file_location("train_baseline_mod", path)
+    module = importlib.util.module_from_spec(spec)
+    assert spec.loader is not None
+    spec.loader.exec_module(module)
+    assert module.extra_train_args({}) == {}
+    assert module.extra_train_args({"epochs": 100}) == {}
+    assert module.extra_train_args({"scale": 0.0}) == {"scale": 0.0}
