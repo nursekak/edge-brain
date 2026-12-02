@@ -1,8 +1,8 @@
 # EXP-008: mosaic 1.0 → 0.0 при imgsz 960
 
-Протокол записан после чтения EXP-007. Обучение не начато.
+Протокол записан до обучения. Прогон закончен. Сработал пункт 1, чтение в разделе 6.
 
-The protocol is written after the EXP-007 reading. Training has not started.
+The protocol is written before training. The run is finished. Rule 1 fired; the reading is in section 6.
 
 ---
 
@@ -50,7 +50,17 @@ AP large в правило не входит. Результат не перен
 
 ### 6. Результат
 
-Обучение не начато.
+Каталог `experiments/detection/visdrone_yolo11n_mosaic0_imgsz960`, без суффикса. В `args.yaml`: mosaic 0.0, scale 0.5, imgsz 960, seed 42. 100 эпох, время тренера 12179.5 с. В логе тренера лучшая эпоха 99 (mAP50-95 0.24813 при `max_det=902`). Пик `nvidia-smi` 5802 МиБ из 8192. Это цифра тренера, не чтение.
+
+Выгрузка необрезана: `max_det=30000`, `images_at_cap=0`, максимум 6779 боксов, кандидатов до NMS до 10234, предупреждений по времени нет. M1 совпала с валидатором (0 расхождений). M2 совпала с `pycocotools` на всех 548 кадрах. M3 совпала с тулкитом под Octave на 50 кадрах (максимальная разница 8.5e-14).
+
+Сработал пункт 1. На этом прогоне при imgsz 960, разница «mosaic 0 − mosaic 1.0»:
+
+- AP tiny: −0.0055 [−0.0113, −0.0009]
+- AP small: −0.0054 [−0.0111, 0.0005]
+- AP all: −0.0065 [−0.0101, −0.0029]
+
+AP small в пределах шума. AP large в правило не входил и тоже в шуме. Выключение mosaic на этом imgsz стоит tiny-объектов. Это не переносится на 640. Таблица [comparison.md](comparison.md) не переписывается. Отчёт: [exp008](exp008).
 
 ---
 
@@ -98,4 +108,14 @@ AP large is not part of the rule. The result is not transferred to the other img
 
 ### 6. Result
 
-Training has not started.
+Directory `experiments/detection/visdrone_yolo11n_mosaic0_imgsz960`, no suffix. `args.yaml` has mosaic 0.0, scale 0.5, imgsz 960, seed 42. 100 epochs, trainer time 12179.5 s. The trainer log's best epoch is 99 (mAP50-95 0.24813 at `max_det=902`). The `nvidia-smi` peak is 5802 MiB of 8192. That is the trainer's figure, not the reading.
+
+The capture is uncut: `max_det=30000`, `images_at_cap=0`, at most 6779 boxes, up to 10234 candidates before NMS, no time-limit warnings. M1 matches the validator (0 mismatches). M2 matches `pycocotools` on all 548 images. M3 matches the toolkit under Octave on 50 images (maximum difference 8.5e-14).
+
+Rule 1 fired. On this run at imgsz 960, difference "mosaic 0 − mosaic 1.0":
+
+- AP tiny: −0.0055 [−0.0113, −0.0009]
+- AP small: −0.0054 [−0.0111, 0.0005]
+- AP all: −0.0065 [−0.0101, −0.0029]
+
+AP small is within noise. AP large is not part of the rule and is within noise too. Turning mosaic off costs tiny objects at this imgsz. The result is not transferred to 640. [comparison.md](comparison.md) is not rewritten. Report: [exp008](exp008).

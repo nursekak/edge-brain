@@ -3,8 +3,7 @@ experiment:
   seed: 42
 
 # EXP-008. One factor against the existing imgsz-960 seed-42 run: mosaic 1.0 → 0.0.
-# scale stays at the Ultralytics default 0.5. Not launched.
-# Protocol: docs/experiments/EXP-008-mosaic.md.
+# scale is intentionally absent so it stays 0.5. Protocol: docs/experiments/EXP-008-mosaic.md.
 model:
   architecture: yolo11n.pt
   pretrained: true
