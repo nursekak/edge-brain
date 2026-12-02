@@ -34,6 +34,7 @@ import yaml  # noqa: E402
 from ultralytics import YOLO  # noqa: E402
 
 from edge_brain.paths import PROCESSED_YOLO, PROJECT_ROOT  # noqa: E402
+from edge_brain.training.nwd import install_nwd_box_loss  # noqa: E402
 from edge_brain.training.seed import set_seed  # noqa: E402
 
 
@@ -83,6 +84,16 @@ def extra_train_args(training: dict) -> dict:
     return extra
 
 
+def nwd_settings(training: dict) -> tuple[bool, float]:
+    """Return whether this run replaces CIoU, and the frozen constant."""
+    enabled = bool(training.get("nwd", False))
+    if not enabled:
+        return False, 0.0
+    if "nwd_constant" not in training:
+        raise SystemExit("nwd is set but nwd_constant is missing")
+    return True, float(training["nwd_constant"])
+
+
 def main() -> None:
     args = parse_args()
     config_path = args.config
@@ -102,6 +113,10 @@ def main() -> None:
     data_yaml = resolved_data_yaml()
     print("Data:", data_yaml)
     model = YOLO(config["model"]["architecture"])
+    use_nwd, nwd_constant = nwd_settings(config["training"])
+    if use_nwd:
+        install_nwd_box_loss(nwd_constant)
+        print("NWD box loss constant:", nwd_constant)
     results = model.train(
         data=str(data_yaml),
         epochs=config["training"]["epochs"],
@@ -125,6 +140,12 @@ def main() -> None:
         exist_ok=False,
         **extra_train_args(config["training"]),
     )
+    if use_nwd:
+        save_dir = Path(getattr(results, "save_dir", ""))
+        args_path = save_dir / "args.yaml"
+        if args_path.is_file():
+            with args_path.open("a", encoding="utf-8") as handle:
+                handle.write(f"nwd: true\nnwd_constant: {nwd_constant}\n")
     print("Training completed!")
     print(results)
 

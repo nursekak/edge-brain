@@ -1,0 +1,29 @@
+experiment:
+  name: visdrone_yolo11n_nwd_imgsz960
+  seed: 42
+
+# EXP-009. One factor against visdrone_yolo11n_imgsz960-2: CIoU box term → NWD.
+# mosaic and scale are absent, so they stay 1.0 and 0.5.
+# Protocol: docs/experiments/EXP-009-nwd.md. Not launched by this file alone.
+model:
+  architecture: yolo11n.pt
+  pretrained: true
+
+training:
+  epochs: 100
+  image_size: 960
+  batch_size: 4
+  workers: 2
+  device: 0
+  optimizer: AdamW
+  learning_rate: 0.001
+  weight_decay: 0.0005
+  amp: true
+  patience: 20
+  max_det: 902
+  nwd: true
+  nwd_constant: 12.7
+
+output:
+  project: experiments/detection
+  save_period: 10
